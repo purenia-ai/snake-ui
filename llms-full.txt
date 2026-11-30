@@ -8,7 +8,7 @@
 
 # ActionSheet 动作面板
 
-从底部弹出的动作列表，用于客服、分享、更多操作等低频动作；支持图标、次要说明、禁用、加载与服务端决定的取消文案。
+从底部弹出的动作面板，用于客服、分享、更多操作等低频动作：既支持竖排 `actions` 列表（图标、次要说明、禁用、加载），也支持 `panels` 宫格（分享、入口矩阵），并提供标题右侧关闭按钮。
 
 ## 平台兼容性
 
@@ -90,6 +90,60 @@ function onSelect(action: ActionSheetAction, index: number) {
 
 如果**所有行**都要换结构，用 `action` 插槽更省事，但它会连行容器一起替换，此时 `select`、`closeOnClickAction`、`disabled`/`loading` 拦截都需要自己处理。
 
+## 宫格面板
+
+`panels` 渲染宫格：一维数组是单行，二维数组按行渲染，每格等宽、图标在上文字在下。点击派发 `panel-select(panel, rowIndex, columnIndex)`，`disabled` 的格子不派发；是否自动收起同样受 `closeOnClickAction` 控制。
+
+```vue
+<snake-action-sheet v-model="visible" title="分享到" :panels="panels" show-close @panel-select="onPanelSelect" />
+```
+
+```ts
+import type { ActionSheetPanel } from '@puresnake/snake-ui';
+
+const panels: ActionSheetPanel[][] = [
+    [
+        { icon: 'weixin', title: '微信' },
+        { icon: 'moments', title: '朋友圈' },
+        { icon: 'share', title: '分享' },
+        { icon: 'star', title: '收藏' }
+    ],
+    [
+        { icon: 'phone', title: '客服' },
+        { icon: 'coupon', title: '卡券', disabled: true }
+    ]
+];
+```
+
+`panels` 与 `actions` 相互独立，可以同时给：先渲染动作列表，再渲染宫格，最后是取消按钮。
+
+## 标题右侧动作
+
+`show-close` 在标题右侧渲染关闭图标（绝对定位，标题仍居中）；需要换成「完成」这类文字按钮时用 `close` 插槽整体替换：
+
+```vue
+<snake-action-sheet v-model="visible" title="选择支付方式" :actions="actions" show-close>
+    <template #close>
+        <view class="my-done" @click="visible = false">完成</view>
+    </template>
+</snake-action-sheet>
+```
+
+标题与说明本身也支持 `title` / `description` 插槽，用于放富文本或带图标的小标题。
+
+## 当作容器用
+
+默认插槽会整体替换 `actions` 与 `panels` 区域，此时这个面板就是一个「有标题的底部弹层」，可以把任意内容放进去——[cascader](/components/cascader) 就是这么用的（级联的列头与列表整车塞进来）：
+
+```vue
+<snake-action-sheet v-model="visible" title="选择地区" :show-cancel="false" :custom-style="{ paddingBottom: 0 }">
+    <snake-tabs … />
+    <view class="my-picker-body">…</view>
+</snake-action-sheet>
+```
+
+`custom-style` 用来压掉面板底部那 6px 的动作组间隙，避免内容下面留一条底色带。
+
 ## 不自动关闭
 
 需要连续选择或异步确认时关闭自动关闭，自行控制 `v-model`：
@@ -102,38 +156,51 @@ function onSelect(action: ActionSheetAction, index: number) {
 
 ### Props
 
-| 参数                  | 说明                                 | 类型                          | 默认值  |
-| --------------------- | ------------------------------------ | ----------------------------- | ------- |
-| `customStyle`         | 根节点自定义样式                     | `StyleValue`                  | `''`    |
-| `customClass`         | 根节点自定义类名                     | `string`                      | `''`    |
-| `modelValue`          | 是否显示面板                         | `boolean`                     | `false` |
-| `title`               | 面板标题                             | `string`                      | `''`    |
-| `description`         | 标题下方说明                         | `string`                      | `''`    |
-| `actions`             | 动作列表                             | `ActionSheetAction[]`         | `[]`    |
-| `showCancel`          | 是否显示取消按钮                     | `boolean`                     | `true`  |
-| `cancelText`          | 取消按钮文案，缺省读 `common.cancel` | `string`                      | `''`    |
-| `closeOnClickAction`  | 点击动作后是否关闭                   | `boolean`                     | `true`  |
-| `closeOnClickOverlay` | 点击遮罩是否关闭                     | `boolean`                     | `true`  |
-| `round`               | 是否圆角                             | `boolean \| number \| string` | `true`  |
-| `safeAreaInsetBottom` | 是否适配底部安全区                   | `boolean`                     | `true`  |
-| `zIndex`              | 面板层级                             | `number`                      | `0`     |
+| 参数                  | 说明                                 | 类型                                         | 默认值          |
+| --------------------- | ------------------------------------ | -------------------------------------------- | --------------- |
+| `customStyle`         | 根节点自定义样式                     | `StyleValue`                                 | `''`            |
+| `customClass`         | 根节点自定义类名                     | `string`                                     | `''`            |
+| `modelValue`          | 是否显示面板                         | `boolean`                                    | `false`         |
+| `title`               | 面板标题                             | `string`                                     | `''`            |
+| `description`         | 标题下方说明                         | `string`                                     | `''`            |
+| `actions`             | 动作列表                             | `ActionSheetAction[]`                        | `[]`            |
+| `panels`              | 宫格面板，一维单行 / 二维多行        | `ActionSheetPanel[] \| ActionSheetPanel[][]` | `[]`            |
+| `showClose`           | 是否在标题右侧显示关闭图标           | `boolean`                                    | `false`         |
+| `showCancel`          | 是否显示取消按钮                     | `boolean`                                    | `true`          |
+| `cancelText`          | 取消按钮文案，缺省读 `common.cancel` | `string`                                     | `''`            |
+| `closeOnClickAction`  | 点击动作后是否关闭                   | `boolean`                                    | `true`          |
+| `closeOnClickOverlay` | 点击遮罩是否关闭                     | `boolean`                                    | `true`          |
+| `round`               | 是否圆角                             | `boolean \| number \| string`                | `true`          |
+| `safeAreaInsetBottom` | 是否适配底部安全区                   | `boolean`                                    | `true`          |
+| `rootPortal`          | 是否把弹层传送到页面根节点           | `boolean`                                    | `false`         |
+| `duration`            | 弹层动画时长，单位毫秒               | `number`                                     | 沿用 Popup 默认 |
+| `zIndex`              | 面板层级                             | `number`                                     | `0`             |
 
 ### Events
 
-| 事件名              | 说明         | 回调参数                                   |
-| ------------------- | ------------ | ------------------------------------------ |
-| `update:modelValue` | 面板显隐变化 | `value: boolean`                           |
-| `select`            | 选中某个动作 | `action: ActionSheetAction, index: number` |
-| `cancel`            | 点击取消按钮 | -                                          |
-| `close`             | 面板开始关闭 | -                                          |
-| `opened`            | 打开动画结束 | -                                          |
+| 事件名              | 说明                             | 回调参数                                                         |
+| ------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| `update:modelValue` | 面板显隐变化                     | `value: boolean`                                                 |
+| `select`            | 选中某个动作                     | `action: ActionSheetAction, index: number`                       |
+| `panel-select`      | 选中某个宫格                     | `panel: ActionSheetPanel, rowIndex: number, columnIndex: number` |
+| `cancel`            | 点击取消按钮                     | -                                                                |
+| `close`             | 面板开始关闭                     | -                                                                |
+| `opened`            | 打开动画结束                     | -                                                                |
+| `enter`             | 进入动画开始                     | -                                                                |
+| `after-enter`       | 进入动画结束（与 `opened` 同时） | -                                                                |
+| `leave`             | 离场动画开始                     | -                                                                |
+| `after-leave`       | 离场动画结束（面板已关闭）       | -                                                                |
 
 ### Slots
 
-| 插槽名        | 说明                                   | 作用域参数          |
-| ------------- | -------------------------------------- | ------------------- |
-| `action`      | 完全自定义动作区，传入后忽略 `actions` | `{ actions }`       |
-| `action-item` | 自定义单行动作内容，行容器与交互保留   | `{ action, index }` |
+| 插槽名        | 说明                                    | 作用域参数          |
+| ------------- | --------------------------------------- | ------------------- |
+| `默认`        | 整体替换 `actions` 与 `panels` 区域     | -                   |
+| `action`      | 完全自定义动作区，传入后忽略 `actions`  | `{ actions }`       |
+| `action-item` | 自定义单行动作内容，行容器与交互保留    | `{ action, index }` |
+| `title`       | 自定义标题区，替换 `title` 文案         | -                   |
+| `description` | 自定义说明区，替换 `description` 文案   | -                   |
+| `close`       | 替换标题右侧的关闭按钮，需 `show-close` | -                   |
 
 ### Expose
 
@@ -144,14 +211,21 @@ function onSelect(action: ActionSheetAction, index: number) {
 
 ## 主题变量
 
-| 变量名                             | 说明                 |
-| ---------------------------------- | -------------------- |
-| `--snake-action-sheet-bg`          | 面板底色             |
-| `--snake-action-sheet-panel-bg`    | 动作组之外的面板底色 |
-| `--snake-action-sheet-item-height` | 单项最小高度         |
-| `--snake-action-sheet-font-size`   | 单项字号             |
-| `--snake-action-sheet-title-size`  | 标题字号             |
-| `--snake-action-sheet-cancel-gap`  | 取消按钮与列表间距   |
+| 变量名                                    | 说明                             |
+| ----------------------------------------- | -------------------------------- |
+| `--snake-action-sheet-bg`                 | 面板底色                         |
+| `--snake-action-sheet-panel-bg`           | 动作组之外的面板底色             |
+| `--snake-action-sheet-item-height`        | 单项最小高度                     |
+| `--snake-action-sheet-item-hover-bg`      | 动作行按下态背景（宫格用透明度） |
+| `--snake-action-sheet-font-size`          | 单项字号                         |
+| `--snake-action-sheet-title-size`         | 标题字号                         |
+| `--snake-action-sheet-cancel-gap`         | 取消按钮与列表间距               |
+| `--snake-action-sheet-close-inset`        | 关闭按钮距右侧距离，默认 `8px`   |
+| `--snake-action-sheet-close-size`         | 关闭按钮点击区尺寸，默认 `32px`  |
+| `--snake-action-sheet-close-color`        | 关闭图标颜色                     |
+| `--snake-action-sheet-grid-row-padding-y` | 宫格行上下内边距，默认 `16px`    |
+| `--snake-action-sheet-panel-font-size`    | 宫格文字字号，默认 `12px`        |
+| `--snake-action-sheet-panel-icon-color`   | 宫格图标颜色                     |
 
 ## 注意
 
@@ -881,6 +955,197 @@ Button 复用 Snake UI 全局颜色令牌，可在主题作用域内覆盖：
 
 对应的颜色 Props 可以覆盖单个实例的默认主题值。
 
+<!-- Source: docs/components/cascader.md -->
+
+# Cascader 级联选择器
+
+底部弹层内按层级逐列展开：顶部是已选路径的列头，点列头可以回到上一层，下面只渲染当前这一列。适合省市区、商品类目这类多层数据。
+
+和 [picker](/components/picker)、[select-picker](/components/select-picker) 的区别：`snake-picker` 是滚轮联动，`snake-select-picker` 是单层列表勾选，`snake-cascader` 是逐层下钻，`v-model` 默认拿到最后一层的值。
+
+## 平台兼容性
+
+| H5  | App | 微信小程序 | 支付宝小程序 |
+| :-: | :-: | :--------: | :----------: |
+|  √  |  √  |     √      |      √       |
+
+## 基础用法
+
+```vue
+<snake-cell title="所在地区" :value="regionLabel || '请选择'" is-link @click="show = true" />
+<snake-cascader v-model="region" v-model:visible="show" :options="regions" title="选择地区" />
+```
+
+```ts
+const regions = [
+    {
+        value: 'zj',
+        text: '浙江',
+        children: [{ value: 'hz', text: '杭州', children: [{ value: 'xh', text: '西湖区' }] }]
+    },
+    { value: 'sh', text: '上海', children: [{ value: 'pd', text: '浦东新区' }] }
+];
+const region = ref('');
+const show = ref(false);
+```
+
+选中最后一级（没有 `children` 的节点）会自动提交并关闭；选中中间层只往下展开一列，不提交。
+
+## 异步加载
+
+给 `lazy-load` 就切到异步模式：每次展开新的一列才请求这一层的数据。`option` 为 `null` 表示请求根节点，`resolve([])` 表示该节点没有下级、按叶子处理。
+
+```vue
+<snake-cascader v-model="path" v-model:visible="show" :lazy-load="loadLevel" title="选择类目" />
+```
+
+```ts
+// 异步模式下 v-model 是整条路径的数组，回显时按路径逐级加载
+const path = ref<(string | number)[]>([]);
+
+function loadLevel(option, tabIndex, resolve) {
+    fetchChildren(option?.value ?? null).then(list => resolve(list.map(item => ({ value: item.id, text: item.name }))));
+}
+```
+
+为了不重复请求，已加载的分支会缓存进内部选项树；再次打开时能命中缓存就直接重建，命中不了才按 `v-model` 的路径逐级加载。
+
+## 任意级可选
+
+`check-strictly` 打开后，点中间层不会自动提交，需要点右上角确认按钮；再点一次已选项可以取消选中，并清掉更深的列。
+
+```vue
+<snake-cascader v-model="category" v-model:visible="show" :options="tree" check-strictly title="选择类目" />
+```
+
+## 异步确认
+
+`before-confirm` 在提交前执行：只有**显式** `return true` 或 resolve `true` 才会提交并关闭；返回 `false`、不返回值、抛错都会保持弹层打开，等待期间确认按钮置灰。
+
+```vue
+<snake-cascader v-model="region" v-model:visible="show" :options="regions" :before-confirm="beforeConfirm" />
+```
+
+```ts
+async function beforeConfirm(value, selectedOptions) {
+    return await checkRemote(value); // 返回 false 时弹层保持打开
+}
+```
+
+## 自定义字段
+
+选项默认读 `value` / `text` / `children` / `tip` / `isLeaf`。数据字段不一样时用对应的 `xxx-key` 改名，不必把数据转一遍：
+
+```vue
+<snake-cascader
+    v-model="id"
+    v-model:visible="show"
+    :options="tree"
+    value-key="id"
+    text-key="name"
+    children-key="nodes"
+/>
+```
+
+`tip` 用来说明「已停售」「含 3 个品牌」这类补充信息，渲染在文案下方；`disabled: true` 的项置灰不可点；`isLeaf: true` 的项点击即提交，异步模式下也不会再去请求下一层。
+
+## 外观
+
+- 弹层是 [snake-action-sheet](/components/action-sheet)（`show-cancel` 关闭、`close` 插槽放确认按钮）：标题 15px 居中；`check-strictly` 模式下右侧是确认按钮，否则不显示。
+- 列头 40px：复用 [snake-tabs](/components/tabs)（`bar-match-item` 等宽滑块），横向滚动，已选的层显示选中项文案、未选的层显示「请选择」，当前层主色加粗且下划线贴合文案；层级变深时当前列会自动滚动到中间。
+- 列表区高度由 `list-height` 控制（默认 `336px`），超出滚动；整行 48px，选中项主色加粗并在右侧显示对勾。
+- 打开时默认定位到最深一层，关闭且未确认时草稿丢弃、`v-model` 保持原值。
+
+## API
+
+### Props
+
+| 参数                  | 说明                                                                  | 类型                          | 默认值       |
+| --------------------- | --------------------------------------------------------------------- | ----------------------------- | ------------ |
+| `customStyle`         | 根节点自定义样式                                                      | `StyleValue`                  | `''`         |
+| `customClass`         | 根节点自定义类名                                                      | `string`                      | `''`         |
+| `modelValue`          | 选中值：静态模式为叶子值，异步模式为路径数组（v-model）               | `CascaderValue`               | `undefined`  |
+| `visible`             | 弹层开合（v-model:visible）                                           | `boolean`                     | `false`      |
+| `options`             | 层级选项数据                                                          | `CascaderOption[]`            | `[]`         |
+| `title`               | 弹层标题                                                              | `string`                      | 语言包默认值 |
+| `checkStrictly`       | 是否任意级可选，开启后需点确认按钮提交                                | `boolean`                     | `false`      |
+| `confirmText`         | `checkStrictly` 模式下确认按钮文案                                    | `string`                      | 语言包默认值 |
+| `valueKey`            | 值字段名                                                              | `string`                      | `'value'`    |
+| `textKey`             | 文案字段名                                                            | `string`                      | `'text'`     |
+| `childrenKey`         | 子节点字段名                                                          | `string`                      | `'children'` |
+| `tipKey`              | 提示文案字段名                                                        | `string`                      | `'tip'`      |
+| `isLeafKey`           | 叶子标记字段名，值为 `true` 时点击直接提交                            | `string`                      | `'isLeaf'`   |
+| `lazyLoad`            | 异步加载子节点的回调，传入即启用异步模式                              | `CascaderLazyLoad`            | -            |
+| `beforeConfirm`       | 确认前拦截器，需显式返回 `true` 才会提交                              | `CascaderBeforeConfirm`       | -            |
+| `closeOnClickOverlay` | 是否允许点击遮罩关闭（未确认则回滚）                                  | `boolean`                     | `true`       |
+| `safeAreaInsetBottom` | 是否开启底部安全区适配                                                | `boolean`                     | `true`       |
+| `rootPortal`          | 是否把弹层传送到页面根节点，避免被祖先的 `transform`、`overflow` 裁剪 | `boolean`                     | `false`      |
+| `round`               | 面板圆角，`true` 取 `--snake-radius-large`，`false` 为直角            | `boolean \| number \| string` | `true`       |
+| `listHeight`          | 列表区高度，单位 px（375 设计稿）                                     | `number`                      | `336`        |
+| `activeColor`         | 选中色，缺省取主题主色                                                | `string`                      | `''`         |
+| `emptyText`           | 空数据文案                                                            | `string`                      | 语言包默认值 |
+| `disabled`            | 是否禁用整组件，禁用后无法打开                                        | `boolean`                     | `false`      |
+| `zIndex`              | 弹出时的层级，`0` 表示使用弹层默认层级                                | `number \| string`            | `0`          |
+
+### Events
+
+| 事件名              | 触发时机                                   | 参数                                               |
+| ------------------- | ------------------------------------------ | -------------------------------------------------- |
+| `update:modelValue` | 确认提交                                   | `value`：静态为叶子值 / 异步为路径数组             |
+| `update:visible`    | 打开或关闭弹层                             | `boolean`                                          |
+| `open`              | 打开动画完成                               | -                                                  |
+| `change`            | 草稿变化（每选中一层、回退、取消选中）     | `value`、`selectedOptions`（按层级顺序的已选选项） |
+| `confirm`           | 确认提交                                   | `value`、`selectedOptions`                         |
+| `close`             | 弹层关闭后（含确认关闭、遮罩与 `close()`） | -                                                  |
+
+### Methods
+
+| 方法名  | 说明                                    | 参数 | 返回值 |
+| ------- | --------------------------------------- | ---- | ------ |
+| `open`  | 打开弹层（需要绑定 `visible` 才能生效） | -    | -      |
+| `close` | 关闭弹层并丢弃未确认的草稿              | -    | -      |
+
+## 无障碍
+
+- 每一行带 `role="option"` 与 `aria-selected`、`aria-disabled`。
+- 列头是 `role="button"`，并带 `aria-label` 与 `aria-current` 标记当前层。
+- `check-strictly` 模式的确认按钮是 `role="button"` 并带 `aria-disabled`。
+- 禁用整组件时根节点带 `aria-disabled="true"`。
+
+## 主题变量
+
+| 变量                                       | 用途                              |
+| ------------------------------------------ | --------------------------------- |
+| `--snake-color-primary`                    | 默认选中色、列头当前层与确认按钮  |
+| `--snake-color-text`                       | 标题与选项文字颜色                |
+| `--snake-color-text-secondary`             | 列头未选中层颜色                  |
+| `--snake-color-text-muted`                 | 提示文案与空态文字颜色            |
+| `--snake-color-divider`                    | 头部分隔线颜色                    |
+| `--snake-color-surface`                    | 面板与列头背景                    |
+| `--snake-color-surface-muted`              | 行按下态背景                      |
+| `--snake-radius-large`                     | `round` 为 `true` 时的面板圆角    |
+| `--snake-cascader-bg`                      | 面板背景                          |
+| `--snake-cascader-header-height`           | 头部高度，默认 `48px`             |
+| `--snake-cascader-header-padding-x`        | 头部与行的左右内边距，默认 `16px` |
+| `--snake-cascader-title-font-size`         | 标题字号，默认 `16px`             |
+| `--snake-cascader-title-font-weight`       | 标题字重，默认 `600`              |
+| `--snake-cascader-confirm-font-size`       | 确认按钮字号，默认 `15px`         |
+| `--snake-cascader-nav-bg`                  | 列头背景                          |
+| `--snake-cascader-nav-item-color`          | 列头未选中层颜色                  |
+| `--snake-cascader-nav-item-active-color`   | 选中色（列头、选项、对勾共用）    |
+| `--snake-cascader-item-height`             | 行最小高度，默认 `48px`           |
+| `--snake-cascader-item-padding-y`          | 行上下内边距，默认 `10px`         |
+| `--snake-cascader-item-font-size`          | 选项字号，默认 `15px`             |
+| `--snake-cascader-item-active-font-weight` | 选中项字重，默认 `600`            |
+| `--snake-cascader-tip-font-size`           | 提示文案字号，默认 `12px`         |
+| `--snake-cascader-tip-color`               | 提示文案颜色                      |
+| `--snake-cascader-item-disabled-opacity`   | 禁用项透明度，默认 `0.4`          |
+| `--snake-cascader-loading-mask`            | 异步加载遮罩颜色                  |
+
+## 实现说明
+
+弹层结构参考 [wot-ui](https://github.com/wot-ui/wot-ui) 的 `wd-cascader`（MIT）移植，数据处理（路径回显、异步缓存、任意级可选）与其保持一致。弹层和列头都复用本库组件：外层是 [snake-action-sheet](/components/action-sheet)（标题栏 + `close` 插槽 + 进出场事件），列头是 [snake-tabs](/components/tabs)（`bar-match-item` 让下划线贴合当前层文案，并自动把当前列滚到中间）。因此与 wot-ui 有一处接口差异：`close-on-click-modal` 在本库叫 `close-on-click-overlay`（与 `snake-select-picker` 一致）。
+
 <!-- Source: docs/components/cell.md -->
 
 # Cell 单元格
@@ -1019,6 +1284,18 @@ Cell 组件由 `CellItem` 和 `CellGroup` 组成：前者用于展示单条信�
 <!-- Source: docs/components/changelog.md -->
 
 # 更新日志
+
+## [0.1.5](https://github.com/purenia-ai/snake-ui/compare/v0.1.4...v0.1.5)（2026-11-30）
+
+### ✨ Features | 新功能
+
+- **snake-cascader:** 新增级联选择器：在底部弹层里按层级逐列下钻，选中最后一级即提交、`v-model` 取叶子值；给 `lazy-load` 即切异步模式（每展开一列才请求，已加载的分支内部缓存，`v-model` 为整条路径数组，回显时逐级加载）；`check-strictly` 任意级可选（需点右上角确认，再点已选项可取消并清掉更深的列）；`before-confirm` 只有显式返回 `true` 才提交；`value-key` / `text-key` / `children-key` / `tip-key` / `is-leaf-key` 可改字段名。弹层复用 `snake-action-sheet`、列头复用 `snake-tabs`
+- **snake-action-sheet:** 新增 `panels` 宫格（一维单行、二维多行，图标在上文字在下，`panel-select` 派发 `panel / rowIndex / columnIndex`，可与 `actions` 同时使用）；新增 `show-close` 标题右侧关闭按钮（`close` 插槽可换成「完成」这类文字按钮）、`title` / `description` 插槽与整体替换动作区的默认插槽；新增 `root-portal`、`duration` 与 `enter` / `after-enter` / `leave` / `after-leave` 事件；动作行与取消行补按下态
+- **snake-tabs:** 新增 `v-model:current`，点击时回写 `update:current`；新增 `bar-match-item` 让滑块与激活标签等宽、`bar-inset` 控制左右内缩，切标签与原地改文案都会重测；绑定了 `current` 时切换 `list` 不再重置为第 0 项，只在越界时收敛到最后一个标签
+
+### 🐛 Bug Fixes | 修复
+
+- **snake-sticky:** H5 吸顶补偿不再固定 44px，改读 uni-app 下发的 `--window-top`（无导航栏的页面是 `0`），显式传 `custom-nav-height` 时也不再叠加内置导航栏；吸顶判定改为「严格越过」吸顶线，节点正好压在线上不再切到 `fixed`；测不到有效宽高时不吸顶，不再出现留着占位高度却没内容的空白块；窗口尺寸变化（旋转、分栏）后自动重测并校正
 
 ## [0.1.4](https://github.com/purenia-ai/snake-ui/compare/v0.1.3...v0.1.4)（2026-11-27）
 
@@ -7090,9 +7367,11 @@ H5 中轨道可通过 Tab 聚焦，方向键按照 `step` 调整数值；触摸�
 
 ## 导航栏偏移与动态内容
 
-H5 端使用 uni-app 内置导航栏的页面无需任何配置：未传入 `custom-nav-height` 时组件自动让出内置导航栏的 44px。小程序 / App 的原生导航栏在视口之外，默认从页面顶部吸附；页面自绘固定导航栏时通过 `custom-nav-height` 传入其高度，无导航栏页面显式传 `0`。
+H5 端使用 uni-app 内置导航栏的页面无需任何配置：未传入 `custom-nav-height` 时组件自动让出内置导航栏的高度（读取 uni-app 下发的 `--window-top`，读不到时按 44px 兜底），页面无导航栏时它是 `0`，不会凭空顶偏。小程序 / App 的原生导航栏在视口之外，默认从页面顶部吸附；页面自绘固定导航栏时通过 `custom-nav-height` 传入其高度，无导航栏页面显式传 `0`。显式传入 `custom-nav-height` 表示页面自己交代了顶部区域，组件不再叠加内置导航栏。
 
-固定导航栏下使用 `offset-top` 避开导航区。内容高度变化后组件的吸顶判定会跟随校正；吸顶状态下内容尺寸变化，或异步内容渲染完成后，仍建议等待视图更新并调用实例 `update()` 重新测量。
+固定导航栏下使用 `offset-top` 避开导航区。`offset-top` 与 `custom-nav-height` 都按内容坐标系解释，H5 内置导航栏补偿只作用于吸顶后的 `top`，不影响吸顶判定。
+
+判定为严格越过：节点正好压在吸顶线上不算吸顶，页面静止时内容保持在文档流内，只有真正越过吸顶线才切换为 `fixed`。测量拿不到有效宽高时组件不吸顶（宁可不吸顶，也不会渲染成一块留着高度却没有内容的空白）；视口尺寸变化（旋转、分栏）会自动重测并校正吸顶快照。内容高度变化后组件的吸顶判定会跟随校正；吸顶状态下内容尺寸变化，或异步内容渲染完成后，仍建议等待视图更新并调用实例 `update()` 重新测量。
 
 ## API
 
@@ -7748,7 +8027,7 @@ const items = [
 
 ## 基础用法
 
-`current` 由父级控制，点击其他标签时 `change` 返回新索引：
+用 `v-model:current` 双向绑定激活索引；也可以只传 `current` 并监听 `change` 自己接管：
 
 ```vue
 <script setup lang="ts">
@@ -7759,9 +8038,19 @@ const tabs = [{ name: '推荐' }, { name: '新品' }, { name: '热门' }];
 </script>
 
 <template>
-    <snake-tabs :list="tabs" :current="current" @change="current = $event" />
+    <snake-tabs v-model:current="current" :list="tabs" />
 </template>
 ```
+
+## 等宽滑块
+
+默认滑块是固定宽度、按标签中心定位。需要下划线贴合文案（面包屑式列头、分类栏）时打开 `bar-match-item`，滑块宽度跟随激活标签实测宽度，并用 `bar-inset` 左右内缩：
+
+```vue
+<snake-tabs v-model:current="current" :list="tabs" bar-match-item :bar-inset="4" />
+```
+
+滑块宽度在每次切换、以及 `list` 内容变化时重新测量（深层监听，原地改标签文案也会重测）。
 
 ## 均分标签
 
@@ -7789,14 +8078,15 @@ const tabs = [{ name: '推荐' }, { name: '新品' }, { name: '热门' }];
 
 ## 动态数据
 
-异步更新 `list` 后，等待视图更新再调用实例的 `init()`，重新测量标签宽度与滑块位置；如果当前索引已超出新列表范围，应由业务先重置 `current`。标签宽度与滑块位置在每次切换时都会重新测量，字体晚到或语言切换后无需手动补偿。
+异步更新 `list` 后，等待视图更新再调用实例的 `init()`，重新测量标签宽度与滑块位置：
 
 ```ts
 tabs.value = await getTabs();
-current.value = Math.min(current.value, Math.max(tabs.value.length - 1, 0));
 await nextTick();
 tabsRef.value?.init();
 ```
+
+绑定了 `current` 时组件把激活项完全交给父级：`list` 变长或变短都不会把索引重置成 0，只在越界时收敛到最后一个标签。没绑定 `current` 的非受控用法保持旧行为——换一份列表就回到首项。标签宽度与滑块位置在每次切换时都会重新测量，字体晚到或语言切换后无需手动补偿。
 
 ## API
 
@@ -7816,6 +8106,8 @@ tabsRef.value?.init();
 | `inactiveColor`   | 未激活文字颜色                                                    | `string`           | 主题主文字色 |
 | `barWidth`        | 滑块宽度，数值单位 px（375 稿）                                   | `UnitValue`        | `20`         |
 | `barHeight`       | 滑块高度，数值单位 px（375 稿）                                   | `UnitValue`        | `3`          |
+| `barMatchItem`    | 滑块是否与激活标签等宽（下划线贴合文案）                          | `boolean`          | `false`      |
+| `barInset`        | 等宽滑块的左右内缩量，数值单位 px（375 稿）                       | `UnitValue`        | `0`          |
 | `gutter`          | 滚动模式标签左右内边距，数值单位 px（375 稿）                     | `UnitValue`        | `15`         |
 | `bgColor`         | 导航栏背景色                                                      | `string`           | `#fff`       |
 | `name`            | 标签内容字段名                                                    | `string`           | `name`       |
@@ -7830,11 +8122,12 @@ tabsRef.value?.init();
 
 ### Events
 
-| 事件名     | 触发时机                     | 参数            |
-| ---------- | ---------------------------- | --------------- |
-| `change`   | 点击非当前且未禁用的标签     | `index: number` |
-| `click`    | 点击任意标签（含当前与禁用） | `index: number` |
-| `disabled` | 点击禁用标签                 | `index: number` |
+| 事件名           | 触发时机                     | 参数            |
+| ---------------- | ---------------------------- | --------------- |
+| `update:current` | 激活项变化                   | `index: number` |
+| `change`         | 点击非当前且未禁用的标签     | `index: number` |
+| `click`          | 点击任意标签（含当前与禁用） | `index: number` |
+| `disabled`       | 点击禁用标签                 | `index: number` |
 
 ### Methods
 
