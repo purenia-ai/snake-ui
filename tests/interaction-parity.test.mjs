@@ -75,7 +75,12 @@ test('tabs and swiper expose navigation and indicator contracts', async () => {
     assert.match(tabsSource, /createSelectorQuery\(\)\.in\(instance\?\.proxy/);
     assert.match(tabsSource, /const scrollLeft = ref\(0\)/);
     assert.match(tabsSource, /offsetLeft - \(componentWidth\.value - tabWidth\) \/ 2/);
-    assert.match(tabsSource, /left - unitToPx\(props\.barWidth\) \/ 2/);
+    // 滑块定位：默认按标签中心摆固定宽度，barMatchItem 时改为贴合标签宽度
+    assert.match(tabsSource, /\(tabWidth - nextBarWidth\) \/ 2/);
+    assert.match(
+        tabsSource,
+        /props\.barMatchItem \? Math\.max\(tabWidth - barInset \* 2, 0\) : unitToPx\(props\.barWidth\)/
+    );
     // 滑块位置每次切换现场测量（宽度累加、与滚动偏移解耦），不再缓存一次性 rect
     assert.doesNotMatch(tabsSource, /tabQueryInfo/);
     // scroll-left 同值不触发滚动，需扰动让回切标签回中
@@ -292,12 +297,32 @@ test('CMS sticky keeps legacy enable semantics and explicit navigation offset', 
     assert.match(cms, /:custom-nav-height="stickyCustomNavHeight"/);
     assert.match(sticky, /offsetTopPx[\s\S]*?return number;/);
     assert.match(sticky, /unitNumber\(props\.customNavHeight\)/);
-    // 观察根顶边取「吸顶线 + 自身高度」：可见比例在吸顶线处归零，阈值 0 与判定 <= 配套，
+    // 观察根顶边取「吸顶线 + 自身高度」：可见比例在吸顶线处归零，阈值 0 与判定配套，
     // 吸顶与解除同点触发；根顶边只取吸顶线时，高吸顶块比例永远到不了 1。
-    assert.match(sticky, /const offset = stickyTop\.value \+ height\.value;/);
+    assert.match(sticky, /const offset = fixedTop\.value \+ height\.value;/);
     assert.match(sticky, /thresholds: \[0\]/);
     assert.match(sticky, /relativeToViewport\(\{ top: -offset \}\)/);
-    assert.match(sticky, /setFixed\(Number\(rect\.top\) <= stickyTop\.value\)/);
+    // 判定线分两套坐标：观察回调是原生视口坐标（H5 含内置导航栏），getRect 是内容坐标
+    // （uni-app H5 已扣掉 --window-top）。混用会让 H5 吸顶整体偏 44px：页面停在顶部就被判成吸顶。
+    assert.match(
+        sticky,
+        /const contentTop = computed\(\(\) => offsetTopPx\(props\.offsetTop\) \+ unitNumber\(props\.customNavHeight\)\)/
+    );
+    assert.match(
+        sticky,
+        /const fixedTop = computed\(\(\) => contentTop\.value \+ \(hasCustomNavHeight\.value \? 0 : navCompensation\.value\)\)/
+    );
+    assert.match(sticky, /setFixed\(Number\(rect\.top\) < fixedTop\.value\)/);
+    assert.match(sticky, /setFixed\(Number\(rect\.top\) < contentTop\.value\)/);
+    // 严格小于：正好压在吸顶线上不算吸顶，页面静止时不进入 fixed。
+    assert.doesNotMatch(sticky, /Number\(rect\.top\) <=/);
+    // 测量必须两份几何都有效才采纳，且直接覆盖：用「测不到就保留旧值」会把首帧坏几何钉死。
+    assert.match(sticky, /if \(nextHeight <= 0 \|\| nextWidth <= 0\) return false;/);
+    assert.doesNotMatch(sticky, /\) \|\| width\.value/);
+    assert.doesNotMatch(sticky, /\) \|\| height\.value/);
+    // 视口尺寸变化会让 fixed 快照的 left/width 过期，必须有重测入口。
+    assert.match(sticky, /uni\.onWindowResize\(handleViewportResize\)/);
+    assert.match(sticky, /uni\.offWindowResize\(handleViewportResize\)/);
     // 组件里注册页面滚动钩子不会被 uni-app 调用，吸顶不能依赖 onPageScroll。
     assert.doesNotMatch(sticky, /onPageScroll/);
 });

@@ -26,6 +26,7 @@ const standardizedDocs = [
     'picker',
     'keyboard',
     'select-picker',
+    'cascader',
     'calendar',
     'overlay',
     'notice-bar',
@@ -262,7 +263,7 @@ test('high-use component docs follow the standard documentation shape', async ()
 });
 
 test('component registry is the complete documented component source of truth', async () => {
-    assert.equal(componentItems.length, 60);
+    assert.equal(componentItems.length, 61);
     assert.equal(new Set(componentItems.map(item => item.link)).size, componentItems.length);
 
     const packageEntry = await readFile(resolve(root, 'src/uni_modules/snake-ui/index.ts'), 'utf8');

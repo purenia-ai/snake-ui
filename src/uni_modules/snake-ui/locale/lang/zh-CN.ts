@@ -29,6 +29,12 @@ const zhCN: Locale = {
             noMatchText: '无匹配项',
             minText: '至少选择 {n} 项'
         },
+        cascader: {
+            title: '请选择',
+            confirmText: '确认',
+            select: '请选择',
+            emptyText: '暂无数据'
+        },
         checkbox: { maxText: '最多选择 {n} 项', minText: '至少选择 {n} 项' },
         noNetwork: {
             tips: '哎呀，网络信号丢失',

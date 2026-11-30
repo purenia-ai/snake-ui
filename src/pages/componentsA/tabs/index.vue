@@ -3,18 +3,19 @@
         <DemoSection variant="preview" :title="text('演示效果')">
             <view class="demo-tabs-showcase">
                 <snake-tabs
+                    v-model:current="current"
                     :list="tabs"
-                    :current="current"
                     :is-scroll="Boolean(state.tabsScrollable)"
                     :active-color="String(state.tabsColor)"
                     :font-size="Number(state.tabsSize)"
                     :bar-width="Number(state.tabsBarWidth)"
                     :bar-height="Number(state.tabsBarHeight)"
+                    :bar-match-item="Boolean(state.tabsMatchItem)"
+                    :bar-inset="4"
                     :gutter="Number(state.tabsGutter)"
                     :bg-color="String(state.tabsBgColor)"
                     :show-bar="Boolean(state.tabsShowBar)"
                     :is-dot="Boolean(state.tabsDot)"
-                    @change="current = $event"
                 />
                 <view class="demo-tab-content">{{ isEnglish ? 'Selected: ' : '当前选中：' }}{{ currentLabel }}</view>
             </view>
@@ -103,6 +104,7 @@ const controls: DemoControl[] = [
         ]
     },
     { key: 'tabsShowBar', label: '显示滑块', type: 'switch', defaultValue: true },
+    { key: 'tabsMatchItem', label: '滑块与标签等宽', type: 'switch', defaultValue: false },
     { key: 'tabsDot', label: '使用圆点徽标', type: 'switch', defaultValue: false }
 ];
 const state = reactive<Record<string, DemoValue>>(

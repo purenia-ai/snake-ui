@@ -33,6 +33,17 @@
                         <view v-else class="demo-action-sheet-row">{{ action.name }}</view>
                     </template>
                 </snake-action-sheet>
+                <snake-button :text="text('打开宫格面板')" @click="panelVisible = true" />
+                <text class="demo-action-sheet-hint">
+                    {{ text('宫格面板：一行图标 + 文字，可多行，标题右侧带关闭按钮') }}
+                </text>
+                <snake-action-sheet
+                    v-model="panelVisible"
+                    :title="text('分享到')"
+                    :panels="sharePanels"
+                    show-close
+                    @panel-select="onPanelSelect"
+                />
             </view>
         </DemoSection>
         <DemoSection variant="controls" :title="text('参数配置')">
@@ -43,7 +54,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
-import type { ActionSheetAction } from '../../../uni_modules/snake-ui';
+import type { ActionSheetAction, ActionSheetPanel } from '../../../uni_modules/snake-ui';
 import { demoText, demoTitle, useDemoLocale } from '../../../common/demo-i18n';
 import type { DemoControl, DemoValue } from '../../../common/demo-types';
 import DemoControlPanel from '../../../components/demo-control-panel/demo-control-panel.vue';
@@ -53,6 +64,7 @@ import DemoSection from '../../../components/demo-section/demo-section.vue';
 const { localeName, text } = useDemoLocale();
 const visible = ref(false);
 const customVisible = ref(false);
+const panelVisible = ref(false);
 const controls: DemoControl[] = [
     { key: 'showCancel', label: '显示取消', type: 'switch', defaultValue: true },
     { key: 'closeOnClickAction', label: '点击动作后关闭', type: 'switch', defaultValue: true },
@@ -79,6 +91,23 @@ const customActions = computed<ActionSheetAction[]>(() => {
         { name: demoText('举报') }
     ];
 });
+const sharePanels = computed<ActionSheetPanel[][]>(() => {
+    const _locale = localeName.value;
+    return [
+        [
+            { icon: 'weixin-fill', title: demoText('微信') },
+            { icon: 'moments', title: demoText('朋友圈') },
+            { icon: 'share', title: demoText('分享') },
+            { icon: 'star', title: demoText('收藏') }
+        ],
+        [
+            { icon: 'phone', title: demoText('客服') },
+            { icon: 'coupon', title: demoText('卡券') },
+            { icon: 'more-circle', title: demoText('更多') },
+            { icon: 'more-dot-fill', title: demoText('已下线'), disabled: true }
+        ]
+    ];
+});
 const localizedControls = computed(() => {
     const _locale = localeName.value;
     return controls.map(control => ({
@@ -96,6 +125,9 @@ function updateValue(key: string, value: DemoValue) {
 }
 function onSelect(action: ActionSheetAction) {
     uni.showToast({ title: action.name, icon: 'none' });
+}
+function onPanelSelect(panel: ActionSheetPanel) {
+    uni.showToast({ title: String(panel.title ?? ''), icon: 'none' });
 }
 function onCancel() {
     uni.showToast({ title: text('已取消'), icon: 'none' });
