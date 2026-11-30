@@ -6,6 +6,18 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 
 # 更新日志
 
+## [0.1.5](https://github.com/purenia-ai/snake-ui/compare/v0.1.4...v0.1.5)（2026-11-30）
+
+### ✨ Features | 新功能
+
+- **snake-cascader:** 新增级联选择器：在底部弹层里按层级逐列下钻，选中最后一级即提交、`v-model` 取叶子值；给 `lazy-load` 即切异步模式（每展开一列才请求，已加载的分支内部缓存，`v-model` 为整条路径数组，回显时逐级加载）；`check-strictly` 任意级可选（需点右上角确认，再点已选项可取消并清掉更深的列）；`before-confirm` 只有显式返回 `true` 才提交；`value-key` / `text-key` / `children-key` / `tip-key` / `is-leaf-key` 可改字段名。弹层复用 `snake-action-sheet`、列头复用 `snake-tabs`
+- **snake-action-sheet:** 新增 `panels` 宫格（一维单行、二维多行，图标在上文字在下，`panel-select` 派发 `panel / rowIndex / columnIndex`，可与 `actions` 同时使用）；新增 `show-close` 标题右侧关闭按钮（`close` 插槽可换成「完成」这类文字按钮）、`title` / `description` 插槽与整体替换动作区的默认插槽；新增 `root-portal`、`duration` 与 `enter` / `after-enter` / `leave` / `after-leave` 事件；动作行与取消行补按下态
+- **snake-tabs:** 新增 `v-model:current`，点击时回写 `update:current`；新增 `bar-match-item` 让滑块与激活标签等宽、`bar-inset` 控制左右内缩，切标签与原地改文案都会重测；绑定了 `current` 时切换 `list` 不再重置为第 0 项，只在越界时收敛到最后一个标签
+
+### 🐛 Bug Fixes | 修复
+
+- **snake-sticky:** H5 吸顶补偿不再固定 44px，改读 uni-app 下发的 `--window-top`（无导航栏的页面是 `0`），显式传 `custom-nav-height` 时也不再叠加内置导航栏；吸顶判定改为「严格越过」吸顶线，节点正好压在线上不再切到 `fixed`；测不到有效宽高时不吸顶，不再出现留着占位高度却没内容的空白块；窗口尺寸变化（旋转、分栏）后自动重测并校正
+
 ## [0.1.4](https://github.com/purenia-ai/snake-ui/compare/v0.1.3...v0.1.4)（2026-11-27）
 
 ### 🐛 Bug Fixes | 修复
