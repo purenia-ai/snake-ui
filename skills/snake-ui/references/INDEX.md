@@ -11,6 +11,7 @@
 - [ButtonSort 排序按钮](components/button-sort.md)
 - [Button 按钮](components/button.md)
 - [Calendar 日历](components/calendar.md)
+- [Cascader 级联选择器](components/cascader.md)
 - [Cell 单元格](components/cell.md)
 - [更新日志](components/changelog.md)
 - [Checkbox 复选框](components/checkbox.md)

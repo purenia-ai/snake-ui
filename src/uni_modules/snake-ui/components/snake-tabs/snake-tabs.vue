@@ -16,7 +16,8 @@
                         class="snake-tabs__item"
                         :class="{
                             'snake-tabs__item--hidden': item.hidden,
-                            'snake-tabs__item--disabled': item.disabled
+                            'snake-tabs__item--disabled': item.disabled,
+                            'snake-tabs__item--active': index === activeIndex
                         }"
                         :style="tabItemStyle(index)"
                         @tap="clickTab(index)"
@@ -77,6 +78,8 @@ const props = withDefaults(defineProps<TabsProps>(), {
     inactiveColor: 'var(--snake-color-text, #303133)',
     barWidth: 20,
     barHeight: 3,
+    barMatchItem: false,
+    barInset: 0,
     gutter: 15,
     bgColor: '#fff',
     name: 'name',
@@ -97,16 +100,21 @@ const instance = getCurrentInstance();
 const scrollLeft = ref(0);
 const componentWidth = ref(0);
 const scrollBarLeft = ref(0);
+const scrollBarWidth = ref(unitToPx(props.barWidth));
 const id = `snake-tabs-${instance?.uid ?? 0}`;
 const currentIndex = ref<number | string>(props.current);
+/** 当前激活索引的数值形式：模板里的类名判断与测量逻辑共用。 */
+const activeIndex = computed(() => Number(currentIndex.value));
 const barFirstTimeMove = ref(true);
+/** 父级是否显式绑定了 current：受控时激活项由父级决定，列表变化不再强制回到第 0 项。 */
+const isControlled = computed(() => Boolean(instance?.vnode?.props && 'current' in instance.vnode.props));
 let initTimer: ReturnType<typeof setTimeout> | undefined;
 let firstMoveTimer: ReturnType<typeof setTimeout> | undefined;
 
 const rootStyle = computed(() => [{ background: props.bgColor }, props.customStyle]);
 const tabBarStyle = computed(() => [
     {
-        width: addUnit(props.barWidth),
+        width: `${scrollBarWidth.value}px`,
         // 底部固定 3px 间隙（与默认 barHeight 等值，默认视觉不变）：
         // 此前 translateY(-100%) 让抬升量随厚度翻倍，bar 加粗后顶到文字失去间距。
         bottom: '3px',
@@ -174,6 +182,7 @@ function clickTab(index: number) {
     }
     if (index === Number(currentIndex.value)) return;
     emit('change', index);
+    emit('update:current', index);
 }
 
 /** 批量查询全部标签宽度：滑块与居中滚动改用“宽度累加”推算内容坐标，与滚动偏移解耦。 */
@@ -209,8 +218,12 @@ async function scrollByIndex(): Promise<boolean> {
             : nextScrollLeft === scrollLeft.value
               ? nextScrollLeft + Math.random() / 10000
               : nextScrollLeft;
-    const left = offsetLeft + tabWidth / 2;
-    scrollBarLeft.value = left - unitToPx(props.barWidth) / 2;
+    // 滑块几何：等宽模式下贴合激活标签并按 barInset 内缩（下划线跟文案走），
+    // 否则保持原行为——固定宽度、以标签中心定位
+    const barInset = unitToPx(props.barInset);
+    const nextBarWidth = props.barMatchItem ? Math.max(tabWidth - barInset * 2, 0) : unitToPx(props.barWidth);
+    scrollBarWidth.value = nextBarWidth;
+    scrollBarLeft.value = offsetLeft + (props.barMatchItem ? barInset : (tabWidth - nextBarWidth) / 2);
     if (barFirstTimeMove.value) {
         if (firstMoveTimer) clearTimeout(firstMoveTimer);
         firstMoveTimer = setTimeout(() => {
@@ -224,8 +237,23 @@ async function scrollByIndex(): Promise<boolean> {
 watch(
     () => props.list,
     (nextList, previousList) => {
-        if (nextList.length !== previousList.length) currentIndex.value = 0;
+        if (nextList.length !== previousList.length) {
+            // 受控用法下激活项归父级管，这里只做越界收敛，避免把父级 current 覆盖成 0；
+            // 非受控用法保持旧行为：换了一份列表就回到首项
+            currentIndex.value = isControlled.value
+                ? Math.min(Number(currentIndex.value) || 0, Math.max(nextList.length - 1, 0))
+                : 0;
+        }
         void nextTick(init);
+    },
+    // 深层监听：原地改标签文案（如切换语言）也要重新测量滑块，否则宽度停在旧值
+    { deep: true }
+);
+
+watch(
+    () => [props.barMatchItem, props.barWidth, props.barInset, props.barHeight],
+    () => {
+        void nextTick(() => scrollByIndex());
     }
 );
 

@@ -40,6 +40,13 @@ export interface TabsProps {
     barWidth?: UnitValue;
     /** 滑块高度。 */
     barHeight?: UnitValue;
+    /**
+     * 滑块是否与激活标签等宽：开启后滑块宽度跟随标签实际宽度，并按 `barInset` 左右内缩。
+     * 适合「面包屑式」列头这类需要下划线贴合文案的场景。
+     */
+    barMatchItem?: boolean;
+    /** 等宽滑块（`barMatchItem` 为 true）的左右内缩量，数值单位 px（375 稿）。 */
+    barInset?: UnitValue;
     /** 滚动模式标签左右内边距。 */
     gutter?: UnitValue;
     /** 导航栏背景色。 */
@@ -72,6 +79,8 @@ export type TabsEmits = {
     click: [index: number];
     /** 点击禁用标签时返回索引。 */
     disabled: [index: number];
+    /** 激活项变化时回写索引，配合 `v-model:current` 使用。 */
+    'update:current': [index: number | string];
 };
 
 /** Tabs 暴露的方法。 */

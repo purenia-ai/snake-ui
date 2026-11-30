@@ -16,7 +16,7 @@ triggers: ['tabs', 'snake-tabs', 'Tabs', '标签页']
 
 ## 基础用法
 
-`current` 由父级控制，点击其他标签时 `change` 返回新索引：
+用 `v-model:current` 双向绑定激活索引；也可以只传 `current` 并监听 `change` 自己接管：
 
 ```vue
 <script setup lang="ts">
@@ -27,9 +27,19 @@ const tabs = [{ name: '推荐' }, { name: '新品' }, { name: '热门' }];
 </script>
 
 <template>
-    <snake-tabs :list="tabs" :current="current" @change="current = $event" />
+    <snake-tabs v-model:current="current" :list="tabs" />
 </template>
 ```
+
+## 等宽滑块
+
+默认滑块是固定宽度、按标签中心定位。需要下划线贴合文案（面包屑式列头、分类栏）时打开 `bar-match-item`，滑块宽度跟随激活标签实测宽度，并用 `bar-inset` 左右内缩：
+
+```vue
+<snake-tabs v-model:current="current" :list="tabs" bar-match-item :bar-inset="4" />
+```
+
+滑块宽度在每次切换、以及 `list` 内容变化时重新测量（深层监听，原地改标签文案也会重测）。
 
 ## 均分标签
 
@@ -57,14 +67,15 @@ const tabs = [{ name: '推荐' }, { name: '新品' }, { name: '热门' }];
 
 ## 动态数据
 
-异步更新 `list` 后，等待视图更新再调用实例的 `init()`，重新测量标签宽度与滑块位置；如果当前索引已超出新列表范围，应由业务先重置 `current`。标签宽度与滑块位置在每次切换时都会重新测量，字体晚到或语言切换后无需手动补偿。
+异步更新 `list` 后，等待视图更新再调用实例的 `init()`，重新测量标签宽度与滑块位置：
 
 ```ts
 tabs.value = await getTabs();
-current.value = Math.min(current.value, Math.max(tabs.value.length - 1, 0));
 await nextTick();
 tabsRef.value?.init();
 ```
+
+绑定了 `current` 时组件把激活项完全交给父级：`list` 变长或变短都不会把索引重置成 0，只在越界时收敛到最后一个标签。没绑定 `current` 的非受控用法保持旧行为——换一份列表就回到首项。标签宽度与滑块位置在每次切换时都会重新测量，字体晚到或语言切换后无需手动补偿。
 
 ## API
 
@@ -84,6 +95,8 @@ tabsRef.value?.init();
 | `inactiveColor`   | 未激活文字颜色                                                    | `string`           | 主题主文字色 |
 | `barWidth`        | 滑块宽度，数值单位 px（375 稿）                                   | `UnitValue`        | `20`         |
 | `barHeight`       | 滑块高度，数值单位 px（375 稿）                                   | `UnitValue`        | `3`          |
+| `barMatchItem`    | 滑块是否与激活标签等宽（下划线贴合文案）                          | `boolean`          | `false`      |
+| `barInset`        | 等宽滑块的左右内缩量，数值单位 px（375 稿）                       | `UnitValue`        | `0`          |
 | `gutter`          | 滚动模式标签左右内边距，数值单位 px（375 稿）                     | `UnitValue`        | `15`         |
 | `bgColor`         | 导航栏背景色                                                      | `string`           | `#fff`       |
 | `name`            | 标签内容字段名                                                    | `string`           | `name`       |
@@ -98,11 +111,12 @@ tabsRef.value?.init();
 
 ### Events
 
-| 事件名     | 触发时机                     | 参数            |
-| ---------- | ---------------------------- | --------------- |
-| `change`   | 点击非当前且未禁用的标签     | `index: number` |
-| `click`    | 点击任意标签（含当前与禁用） | `index: number` |
-| `disabled` | 点击禁用标签                 | `index: number` |
+| 事件名           | 触发时机                     | 参数            |
+| ---------------- | ---------------------------- | --------------- |
+| `update:current` | 激活项变化                   | `index: number` |
+| `change`         | 点击非当前且未禁用的标签     | `index: number` |
+| `click`          | 点击任意标签（含当前与禁用） | `index: number` |
+| `disabled`       | 点击禁用标签                 | `index: number` |
 
 ### Methods
 

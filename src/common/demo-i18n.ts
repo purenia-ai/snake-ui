@@ -907,6 +907,7 @@ const demoTitles: Record<string, string> = {
     picker: 'Picker',
     keyboard: 'Keyboard',
     'select-picker': 'Select Picker',
+    cascader: 'Cascader',
     'read-more': 'Read More',
     'no-network': 'No Network',
     text: 'Text',
@@ -1497,6 +1498,33 @@ Object.assign(englishMessages, {
     请至少选择一种通知方式: 'Please choose at least one notification channel',
     '手指松开即触发 change': 'Fire change on finger release',
     '仅微信小程序（基础库 2.21.1+）生效': 'Only effective on WeChat Mini Program (base library 2.21.1+)'
+});
+
+Object.assign(englishMessages, {
+    '按层级逐列下钻，适合省市区与商品类目，支持异步加载与任意级可选。':
+        'Drill down level by level for regions and categories, with lazy loading and any-level selection.',
+    级联选择器: 'Cascader',
+    省市区三级联动: 'Three-level region picker',
+    选择地区: 'Choose region',
+    异步加载: 'Lazy loading',
+    '每次展开新列才请求，返回空数组即叶子': 'Request a column only when it opens; an empty array means a leaf',
+    打开异步级联: 'Open lazy cascader',
+    选择类目: 'Choose category',
+    自定义字段: 'Custom field names',
+    '数据字段是 id / name / nodes 时用 xxx-key 改名': 'Rename fields with xxx-key when data uses id / name / nodes',
+    任意级可选: 'Any-level selection',
+    列表高度: 'List height',
+    空数据文案: 'Empty text',
+    滑块与标签等宽: 'Bar matches tab'
+});
+
+Object.assign(englishMessages, {
+    卡券: 'Coupons',
+    打开宫格面板: 'Open grid panel',
+    宫格面板: 'Grid panel',
+    已下线: 'Offline',
+    '宫格面板：一行图标 + 文字，可多行，标题右侧带关闭按钮':
+        'Grid panels: icon + label per cell, multiple rows, with a close button on the header'
 });
 
 Object.assign(englishMessages, {

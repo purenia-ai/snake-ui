@@ -210,6 +210,12 @@ const componentGroups: ComponentGroup[] = [
                 '底部弹层内列表勾选，支持单选、多选、搜索与数量限制。'
             ),
             item(
+                '/pages/componentsA/cascader/index',
+                'Cascader 级联选择器',
+                'Cascader',
+                '按层级逐列下钻，支持异步加载与任意级可选。'
+            ),
+            item(
                 '/pages/componentsA/upload/index',
                 'Upload 文件上传',
                 'Upload',
