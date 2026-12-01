@@ -340,6 +340,12 @@ test('input and textarea keep the native value in sync and expose ref methods', 
     assert.match(textareaTypes, /export interface TextareaExpose/);
     assert.match(input, /const exposed: InputExpose = \{ focus, blur, clear \}/);
     assert.match(textarea, /const exposed: TextareaExpose = \{ focus, blur, clear \}/);
+    // focus 的 immediate 监听在 setup 阶段同步调用 focus()，而 focus() 依赖 isDisabled：
+    // 监听必须声明在 isDisabled 之后，否则挂载时 focus 为 true 会触发 TDZ 报错
+    assert.match(
+        input,
+        /const isDisabled = computed[\s\S]*\(\) => props\.focus,[\s\S]*if \(value\) focus\(\);[\s\S]*\{ immediate: true \}/
+    );
 
     // 尺寸档位：两个组件共用一张尺寸表，size 真正影响高度/字号/图标
     const [fieldSize, inputDemo, textareaDemo] = await Promise.all([
