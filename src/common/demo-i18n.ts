@@ -1627,7 +1627,7 @@ Object.assign(englishMessages, {
 });
 
 Object.assign(englishMessages, {
-    剩余: 'Left',
+    剩余: 'Remaining',
     开始: 'Start',
     暂停: 'Pause',
     重设: 'Reset',
@@ -1754,6 +1754,35 @@ Object.assign(englishMessages, {
         'The default slot decides every action item; turn on draggable, hold the button and drag, then release to snap it to the nearer side.',
     '单动作模式下点击触发器只派发 click，不展开菜单。':
         'In single-action mode the trigger only emits click; no menu expands.'
+});
+
+Object.assign(englishMessages, {
+    基础用法: 'Basic usage',
+    状态: 'Status',
+    状态与事件: 'States and events',
+    待获取: 'Ready',
+    倒计时中: 'Counting down',
+    可重新获取: 'Can resend',
+    开始倒计时: 'Countdown started',
+    倒计时结束: 'Countdown finished',
+    已重置: 'Reset',
+    开始前: 'Before start',
+    结束后: 'After finish',
+    Xs后重新获取: 'Resend in Xs',
+    重新获取: 'Resend',
+    正在发送: 'Sending…',
+    验证码已发送: 'Code sent',
+    倒计时结束后再发送: 'Wait until the countdown ends',
+    刷新页面验证续跑: 'Reload to verify resume',
+    填入示例号码: 'Fill sample number',
+    存储键后缀: 'Storage key suffix',
+    当前存储键: 'Storage key',
+    '点击获取验证码会先模拟一次发送请求，成功后再 start()；倒计时期间按钮禁用，重复点击只会提示':
+        'Getting a code first runs a mock request, then calls start(); the button stays disabled while counting down and repeated taps only show a hint',
+    '三段文案留空时使用组件语言包的默认值，右侧参数改动会实时生效':
+        'Leave a text empty to use the component locale default; changes on the right apply immediately',
+    '打开「跨页面续跑」并开始倒计时后，页面返回或 H5 刷新会按本地存储的截止时间恢复剩余秒数；多个倒计时用「存储键后缀」区分，开关变化在下次进入页面时生效':
+        'With keep-running on and a countdown started, returning to the page or refreshing on H5 restores the remaining seconds from local storage; use a storage key suffix to keep multiple countdowns apart, and switch changes apply the next time the page opens'
 });
 
 export function demoText(value: string): string {

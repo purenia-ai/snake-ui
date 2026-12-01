@@ -3190,6 +3190,217 @@ const beforeToggle = ({ resolve }) => resolve(userHasPermission);
 
 `iconColor`、`color` 和 `textColor` 可以覆盖单个实例的颜色。
 
+<!-- Source: docs/components/fab.md -->
+
+# Fab 悬浮按钮
+
+悬浮在页面之上的主操作按钮：触发器固定在视口上，动作菜单由默认插槽自由组合，可拖动并自动吸边。
+
+## 平台兼容性
+
+| H5  | App | 微信小程序 | 支付宝小程序 |
+| :-: | :-: | :--------: | :----------: |
+|  √  |  √  |     √      |      √       |
+
+展开方向依赖 `uni.createSelectorQuery` 测量动作区尺寸，测量不可用时保持 `direction` 的配置值，不会出现方向错乱。
+
+## 基础用法
+
+动作菜单写在默认插槽里，顺序即「离触发器由远到近」的顺序：
+
+```vue
+<template>
+    <snake-fab @click="onTrigger">
+        <snake-button shape="circle" size="mini" type="success" icon="star" @click="favorite" />
+        <snake-button shape="circle" size="mini" type="warning" icon="chat" @click="contact" />
+        <snake-button shape="circle" size="mini" type="primary" icon="share" @click="share" />
+    </snake-fab>
+</template>
+
+<script setup lang="ts">
+function favorite() {
+    uni.showToast({ title: '已收藏', icon: 'none' });
+}
+
+function contact() {
+    uni.showToast({ title: '联系客服', icon: 'none' });
+}
+
+function share() {
+    uni.showToast({ title: '分享', icon: 'none' });
+}
+
+function onTrigger() {
+    // 触发器被点击，早于展开/收起
+}
+</script>
+```
+
+触发器默认是主题色圆形按钮，展开时图标从 `plus` 切换为 `close`；`expandable="false"` 时点击触发器只派发 `click`，可以当普通悬浮按钮用：
+
+```vue
+<snake-fab :expandable="false" @click="publish" />
+```
+
+## 位置与方向
+
+`position` 控制停靠位置，`direction` 控制动作菜单往哪一侧展开：
+
+```vue
+<snake-fab position="left-center" direction="right" :gap="24" />
+```
+
+| position 可选值 | 说明         |
+| --------------- | ------------ |
+| `right-bottom`  | 右下（默认） |
+| `right-top`     | 右上         |
+| `left-top`      | 左上         |
+| `left-bottom`   | 左下         |
+| `left-center`   | 左侧居中     |
+| `right-center`  | 右侧居中     |
+| `top-center`    | 顶部居中     |
+| `bottom-center` | 底部居中     |
+
+| direction 可选值 | 说明             |
+| ---------------- | ---------------- |
+| `top`            | 向上展开（默认） |
+| `bottom`         | 向下展开         |
+| `left`           | 向左展开         |
+| `right`          | 向右展开         |
+
+展开前会实测动作区尺寸：放不下就翻到对侧，两侧都放不下时保持 `direction`，由 `position` 决定是否够用。
+
+`gap` 支持只写需要的边，缺省的边取 16：
+
+```vue
+<snake-fab :gap="{ bottom: 96, right: 20 }" />
+```
+
+运行中修改 `position`、`gap`、`size` 或 `direction` 会重新停靠，并按新的可用空间重新选向；拖动过的位置也会随之重置，拖动只影响当前这次摆放。
+
+## 拖动与吸边
+
+`draggable` 打开后按住触发器拖动，松手自动吸附到较近的左右边缘，并重新判断展开方向：
+
+```vue
+<snake-fab draggable :gap="12" />
+```
+
+触发器上的 `touchmove` 会阻止页面滚动，因此拖动过程中页面不会跟着滚动；轻点判定在 `touchend` 完成，拖动不会误触发点击。
+
+## 自定义触发器
+
+`trigger` 插槽整体替换默认触发器，插槽参数带 `active` / `disabled` 以及 `close()` / `toggle()`：
+
+```vue
+<snake-fab position="left-bottom" :expandable="false">
+    <template #trigger="{ disabled, close }">
+        <view class="share-pill" @click="share">
+            <snake-icon name="share" :size="18" color="#ffffff" />
+            <text class="share-pill__text">分享给朋友</text>
+        </view>
+    </template>
+</snake-fab>
+```
+
+此时触发器尺寸由自己的样式决定；`size` 只用于计算停靠位置，挂载后组件会按实测尺寸校正边界。
+
+## 受控展开
+
+`v-model:active` 受控展开，配合 `open()` / `close()` / `toggle()` 可以由页面按钮驱动：
+
+```vue
+<template>
+    <snake-fab ref="fabRef" v-model:active="active">
+        <snake-button shape="circle" size="mini" type="primary" icon="share" />
+    </snake-fab>
+    <snake-button @click="openMenu">展开菜单</snake-button>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { FabExpose } from '@puresnake/snake-ui';
+
+const active = ref(false);
+const fabRef = ref<FabExpose | null>(null);
+
+function openMenu() {
+    fabRef.value?.open();
+}
+</script>
+```
+
+## API
+
+### Props
+
+| 参数           | 说明                                                                    | 类型               | 默认值         |
+| -------------- | ----------------------------------------------------------------------- | ------------------ | -------------- |
+| `type`         | 触发器主题色，可选 `primary` / `success` / `warning` / `error` / `info` | `FabType`          | `primary`      |
+| `position`     | 停靠位置，可选值见「位置与方向」                                        | `FabPosition`      | `right-bottom` |
+| `direction`    | 动作区展开方向，可选 `top` / `right` / `bottom` / `left`                | `FabDirection`     | `top`          |
+| `gap`          | 与视口四边的间距，数字表示四边同值                                      | `number \| FabGap` | `16`           |
+| `size`         | 触发器直径，数值按 px（375 稿）处理                                     | `UnitValue`        | `48`           |
+| `zIndex`       | 按钮层级                                                                | `number`           | `999`          |
+| `disabled`     | 是否禁用，禁用时不响应拖动与点击                                        | `boolean`          | `false`        |
+| `draggable`    | 是否可拖动，松手吸附到较近的左右边缘                                    | `boolean`          | `false`        |
+| `expandable`   | 点击触发器是否展开动作区，`false` 时只派发 `click`                      | `boolean`          | `true`         |
+| `active`       | 动作区是否展开，支持 `v-model:active`                                   | `boolean`          | `false`        |
+| `inactiveIcon` | 未展开时默认触发器的图标名                                              | `string`           | `plus`         |
+| `activeIcon`   | 展开时默认触发器的图标名                                                | `string`           | `close`        |
+| `iconSize`     | 默认触发器图标尺寸，数值按 px（375 稿）处理                             | `UnitValue`        | `20`           |
+| `customClass`  | 根节点自定义类名                                                        | `string`           | `''`           |
+| `customStyle`  | 根节点自定义样式                                                        | `StyleValue`       | `''`           |
+
+`gap`、`size`、`iconSize` 的裸数字按 375 稿 px 处理，带单位的字符串原样生效，例如 `size="112rpx"`。
+
+### Events
+
+| 事件名          | 说明                                 | 参数              |
+| --------------- | ------------------------------------ | ----------------- |
+| `click`         | 触发器被点击时触发，早于展开状态变化 | `event: unknown`  |
+| `change`        | 动作区展开状态变化时触发             | `active: boolean` |
+| `update:active` | `v-model:active` 的更新事件          | `active: boolean` |
+
+### Methods
+
+通过 `ref` 调用：
+
+| 方法名   | 说明                                   | 参数 |
+| -------- | -------------------------------------- | ---- |
+| `open`   | 展开动作区，空间不足时先翻转方向再展开 | -    |
+| `close`  | 收起动作区                             | -    |
+| `toggle` | 在展开与收起之间切换                   | -    |
+
+### Slots
+
+| 插槽名    | 说明                                                       |
+| --------- | ---------------------------------------------------------- |
+| `default` | 动作区内容，插槽参数 `{ active, disabled, close, toggle }` |
+| `trigger` | 整体替换默认触发器，插槽参数同 `default`                   |
+
+## 主题变量
+
+| 变量                    | 用途                          |
+| ----------------------- | ----------------------------- |
+| `--snake-color-primary` | `type="primary"` 的触发器底色 |
+| `--snake-color-success` | `type="success"` 的触发器底色 |
+| `--snake-color-warning` | `type="warning"` 的触发器底色 |
+| `--snake-color-error`   | `type="error"` 的触发器底色   |
+| `--snake-color-info`    | `type="info"` 的触发器底色    |
+| `--snake-color-white`   | 默认触发器图标颜色            |
+| `--snake-color-shadow`  | 触发器投影颜色                |
+
+需要换品牌色时覆盖对应变量即可，例如让主色按钮跟随自定义主题：
+
+```scss
+.page-with-fab {
+    --snake-color-primary: #ff6a0c;
+}
+```
+
+动作项本身是插槽内容，样式完全由使用方决定，组件不做额外包裹与限制。
+
 <!-- Source: docs/components/form.md -->
 
 # Form 表单
@@ -4943,7 +5154,7 @@ function openKeyboard() {
 
 # Loadmore 加载更多
 
-用于列表底部反馈分页状态。组件不直接请求数据，点击可加载状态时会派发 `loadmore`，由业务更新 `status`。
+用于列表底部反馈分页状态。组件不直接请求数据：点击待加载状态派发 `loadmore`，点击失败状态派发 `retry`，由业务更新 `status`。
 
 ## 平台兼容性
 
@@ -4957,44 +5168,131 @@ function openKeyboard() {
 <snake-loadmore :status="status" @loadmore="loadNextPage" />
 ```
 
+## 配合列表触底加载
+
+数据不满一屏时 `onReachBottom` 不会触发，所以要同时保留点击加载的入口。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { onReachBottom } from '@dcloudio/uni-app';
+import type { LoadmoreStatus } from '@puresnake/snake-ui';
+
+const status = ref<LoadmoreStatus>('loadmore');
+const list = ref<string[]>([]);
+const page = ref(0);
+
+async function fetchPage() {
+    status.value = 'loading';
+    try {
+        const next = await requestPage(page.value + 1);
+        if (!next.length) {
+            status.value = 'nomore';
+            return;
+        }
+        page.value += 1;
+        list.value.push(...next);
+        status.value = 'loadmore';
+    } catch {
+        status.value = 'error';
+    }
+}
+
+onReachBottom(() => {
+    if (status.value === 'loadmore') fetchPage();
+});
+</script>
+
+<template>
+    <view v-for="item in list" :key="item">{{ item }}</view>
+    <snake-loadmore :status="status" @loadmore="fetchPage" @retry="fetchPage" />
+</template>
+```
+
+## 加载失败与重试
+
+`status="error"` 时整块可点击，派发 `retry`；「重试」默认用主题主色突出，置空 `retry-text` 可以只留失败文案。
+
+```vue
+<snake-loadmore status="error" @retry="fetchPage" />
+<snake-loadmore status="error" retry-text="" error-text="网络不给力，稍后再试" />
+```
+
 ## 动画与结束线
 
 ```vue
 <snake-loadmore status="loading" icon-type="flower" icon-color="#06D290" />
+<snake-loadmore status="loading" icon-type="dots" :icon-size="20" />
 <snake-loadmore status="nomore" is-dot nomore-text="已经到底啦" />
+<snake-loadmore status="nomore" :line="false" />
+<snake-loadmore status="nomore" line-length="50%" />
 ```
 
-`loadText` 可传字符串，也可传 `{ loadmore, loading, nomore }` 一次配置全部状态文案。
+`iconType` 的 `circle` / `flower` / `dots` / `wave` 分别对应 `snake-loading` 的圆环、12 瓣点阵、三点跳动与柱状起伏；`spinner` 与 `flower` 是同一个动画的别名。
+
+两侧分隔线默认是 24px 的短横；`lineLength` 改长度，传 `50%` 这类百分比会收回文字两侧铺满整行。
+
+## 自定义内容
+
+`default` 插槽替换待加载与没有更多状态的文案，`loading`、`error` 插槽替换对应状态的内容；两侧分隔线仍由组件的 `line` 控制。
+
+```vue
+<snake-loadmore status="nomore">
+    <text class="footer-hint">已经到底啦，去首页逛逛</text>
+</snake-loadmore>
+
+<snake-loadmore status="error">
+    <template #error>
+        <text>加载失败</text>
+        <text class="footer-retry" @click="fetchPage">点我再试一次</text>
+    </template>
+</snake-loadmore>
+```
 
 ## API
 
 ### Props
 
-| 参数           | 说明                                                                             | 类型                     | 默认值         |
-| -------------- | -------------------------------------------------------------------------------- | ------------------------ | -------------- |
-| `status`       | 加载状态，可选值 `loadmore`（待加载）/ `loading`（加载中）/ `nomore`（没有更多） | `LoadmoreStatus`         | `loadmore`     |
-| `loadText`     | 待加载文案；也可传 `{ loadmore, loading, nomore }` 对象一次配置全部状态文案      | `string \| LoadmoreText` | `加载更多`     |
-| `loadingText`  | 加载中状态文案                                                                   | `string`                 | `加载中`       |
-| `nomoreText`   | 无更多数据文案                                                                   | `string`                 | `没有更多了`   |
-| `bgColor`      | 背景颜色                                                                         | `string`                 | `transparent`  |
-| `icon`         | 加载中是否显示动画图标                                                           | `boolean`                | `true`         |
-| `iconType`     | 加载图标类型，可选值 `circle`（圆环）/ `flower`（花朵）/ `spinner`（旋转条）     | `string`                 | `circle`       |
-| `iconColor`    | 加载图标颜色                                                                     | `string`                 | 主题浅文本色   |
-| `isDot`        | `nomore` 状态是否显示点状分隔线                                                  | `boolean`                | `false`        |
-| `color`        | 文字颜色                                                                         | `string`                 | 主题次要文字色 |
-| `fontSize`     | 文字大小，数值按 px（375 稿）处理                                                | `UnitValue`              | `14`           |
-| `marginTop`    | 组件顶部外边距                                                                   | `UnitValue`              | `0`            |
-| `marginBottom` | 组件底部外边距                                                                   | `UnitValue`              | `0`            |
-| `height`       | 组件高度，数值按 px（375 稿）处理                                                | `UnitValue`              | `auto`         |
-| `customClass`  | 根节点自定义类名                                                                 | `string`                 | `''`           |
-| `customStyle`  | 根节点自定义样式                                                                 | `StyleValue`             | `''`           |
+| 参数           | 说明                                                                                              | 类型                     | 默认值         |
+| -------------- | ------------------------------------------------------------------------------------------------- | ------------------------ | -------------- |
+| `status`       | 状态，可选值 `loadmore`（待加载）/ `loading`（加载中）/ `nomore`（没有更多）/ `error`（加载失败） | `LoadmoreStatus`         | `loadmore`     |
+| `loadText`     | 待加载文案；也可传 `{ loadmore, loading, nomore, error, retry }` 一次配置全部文案                 | `string \| LoadmoreText` | `加载更多`     |
+| `loadingText`  | 加载中状态文案                                                                                    | `string`                 | `加载中`       |
+| `nomoreText`   | 无更多数据文案                                                                                    | `string`                 | `没有更多了`   |
+| `errorText`    | 加载失败文案                                                                                      | `string`                 | `加载失败`     |
+| `retryText`    | 失败态的重试文案；置空则只显示失败文案                                                            | `string`                 | `重试`         |
+| `bgColor`      | 背景颜色                                                                                          | `string`                 | `transparent`  |
+| `icon`         | 加载中是否显示动画图标                                                                            | `boolean`                | `true`         |
+| `iconType`     | 加载图标形态，可选值 `circle` / `flower` / `spinner` / `dots` / `wave`                            | `LoadmoreIconType`       | `circle`       |
+| `iconColor`    | 加载图标颜色                                                                                      | `string`                 | 主题浅文本色   |
+| `iconSize`     | 加载图标尺寸，数值按 px（375 稿）处理                                                             | `number \| string`       | `17`           |
+| `retryColor`   | 重试文案颜色                                                                                      | `string`                 | 主题主色       |
+| `isDot`        | `nomore` 状态是否用 `●` 代替文案                                                                  | `boolean`                | `false`        |
+| `line`         | 是否显示文案两侧的分隔线                                                                          | `boolean`                | `true`         |
+| `lineLength`   | 分隔线长度，数值按 px（375 稿）处理；传 `50%` 等百分比可铺满整行                                  | `number \| string`       | `24`           |
+| `color`        | 文字颜色                                                                                          | `string`                 | 主题次要文字色 |
+| `fontSize`     | 文字大小，数值按 px（375 稿）处理                                                                 | `UnitValue`              | `14`           |
+| `marginTop`    | 组件顶部外边距                                                                                    | `UnitValue`              | `0`            |
+| `marginBottom` | 组件底部外边距                                                                                    | `UnitValue`              | `0`            |
+| `height`       | 组件高度，数值按 px（375 稿）处理                                                                 | `UnitValue`              | `auto`         |
+| `customClass`  | 根节点自定义类名                                                                                  | `string`                 | `''`           |
+| `customStyle`  | 根节点自定义样式                                                                                  | `StyleValue`             | `''`           |
 
 ### Events
 
-| 事件名     | 触发时机           | 参数          |
-| ---------- | ------------------ | ------------- |
-| `loadmore` | 点击 loadmore 状态 | -             |
-| `click`    | 点击组件           | 当前 `status` |
+| 事件名     | 触发时机                          | 参数          |
+| ---------- | --------------------------------- | ------------- |
+| `loadmore` | `status` 为 `loadmore` 时点击组件 | -             |
+| `retry`    | `status` 为 `error` 时点击组件    | -             |
+| `click`    | 点击组件，任何状态都触发          | 当前 `status` |
+
+### Slots
+
+| 插槽名    | 说明                                          |
+| --------- | --------------------------------------------- |
+| `default` | 替换 `loadmore` 与 `nomore` 状态的文案        |
+| `loading` | 替换 `loading` 状态的内容（图标与文案）       |
+| `error`   | 替换 `error` 状态的内容（失败文案与重试入口） |
 
 ## 主题变量
 
@@ -5002,6 +5300,7 @@ function openKeyboard() {
 | ------------------------------ | ---------------- |
 | `--snake-color-text-light`     | 加载图标默认颜色 |
 | `--snake-color-text-secondary` | 状态文字默认颜色 |
+| `--snake-color-primary`        | 重试文案默认颜色 |
 
 <!-- Source: docs/components/navbar.md -->
 
@@ -9039,11 +9338,25 @@ async function getCode() {
 </script>
 ```
 
-`start()` 在倒计时进行中调用无效，无需额外防抖。倒计时自然结束或调用 `reset()` 后恢复可获取状态。
+`start()` 在倒计时进行中调用无效，无需额外防抖。倒计时自然结束或调用 `reset()` 后恢复可获取状态；`reset()` 会把文案切回 `endText`（“重新获取”），方便用户立即重试。
+
+## 计时精度
+
+倒计时按「绝对截止时刻」推进，而不是每秒把剩余秒数减一：H5 切后台、小程序挂起或主线程被长任务阻塞后回到页面，定时器会按真实时间一次追平，不会比真实时间走得慢。
+
+剩余整秒通过 `remaining` 暴露，和 `canGetCode` 在同一层，适合在按钮旁显示「剩余 59s」或做无障碍播报：
+
+```vue
+<snake-button :disabled="!canGetCode" @click="getCode">
+    {{ canGetCode ? '获取验证码' : `剩余 ${remaining}s` }}
+</snake-button>
+```
+
+切换语言或修改 `startText` / `changeText` / `endText` 时，组件会立即按当前阶段重新派发一次 `change`，宿主不用自己监听语言变化。
 
 ## 跨页面续跑
 
-`keepRunning` 开启后，倒计时的截止时间戳会存入本地存储；页面返回再进入或 H5 刷新时自动恢复剩余秒数。多个倒计时用 `uniqueKey` 区分。
+`keepRunning` 开启后，倒计时的截止时间戳会存入本地存储；页面返回再进入或 H5 刷新时自动恢复剩余秒数，并按恢复后的剩余时间补发一次 `start`。多个倒计时用 `uniqueKey` 区分。
 
 ## API
 
@@ -9058,6 +9371,8 @@ async function getCode() {
 | `keepRunning` | 页面离开或刷新后再次进入时是否继续剩余倒计时                                     | `boolean`          | `false`      |
 | `uniqueKey`   | `keepRunning` 时区分多个倒计时的存储键后缀                                       | `string`           | `''`         |
 
+倒计时进行中修改 `seconds` 不会打断当前这一轮，新的时长从下一次 `start()` 生效。
+
 ### Events
 
 | 事件名   | 说明                       | 参数           |
@@ -9070,11 +9385,12 @@ async function getCode() {
 
 组件实例暴露以下方法（通过 `ref` 调用）：
 
-| 名称         | 说明                             | 返回值 |
-| ------------ | -------------------------------- | ------ |
-| `start()`    | 开始倒计时，进行中调用无效       | -      |
-| `reset()`    | 重置倒计时并恢复可获取状态       | -      |
-| `canGetCode` | 是否可以获取验证码（响应式状态） | -      |
+| 名称         | 说明                               | 返回值    |
+| ------------ | ---------------------------------- | --------- |
+| `start()`    | 开始倒计时，进行中调用无效         | -         |
+| `reset()`    | 重置倒计时并恢复可获取状态         | -         |
+| `canGetCode` | 是否可以获取验证码（响应式状态）   | `boolean` |
+| `remaining`  | 剩余整秒，结束后为 0（响应式状态） | `number`  |
 
 ## 主题变量
 

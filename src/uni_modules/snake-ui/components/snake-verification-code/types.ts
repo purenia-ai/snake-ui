@@ -31,4 +31,6 @@ export interface VerificationCodeExpose {
     reset: () => void;
     /** 是否可以获取验证码。 */
     canGetCode: Ref<boolean>;
+    /** 剩余整秒：未开始时为配置的总秒数，倒计时结束后为 0。 */
+    remaining: Ref<number>;
 }
