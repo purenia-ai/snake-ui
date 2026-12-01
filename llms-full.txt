@@ -1285,6 +1285,32 @@ Cell 组件由 `CellItem` 和 `CellGroup` 组成：前者用于展示单条信�
 
 # 更新日志
 
+## [0.1.6](https://github.com/purenia-ai/snake-ui/compare/v0.1.5...v0.1.6)（2026-12-01）
+
+### ✨ Features | 新功能
+
+- **snake-fab:** 新增悬浮按钮：触发器固定在视口，动作区由默认插槽自由组合；`position` 支持八种停靠位置、`direction` 四向展开，展开前实测动作区尺寸，放不下自动翻到对侧，`gap` 可只写需要的边；`draggable` 按住拖动、松手吸附到较近的左右边缘并重新判断展开方向；`v-model:active` 受控展开，`open()` / `close()` / `toggle()` 可由页面按钮驱动，`trigger` 插槽整体替换默认触发器，`expandable="false"` 时退化为只派发 `click` 的普通悬浮按钮
+- **snake-loadmore:** 新增 `error` 状态与 `retry` 事件：失败态整块可点，失败文案 `errorText`、重试文案 `retryText`（置空只留失败文案）、重试色 `retryColor`，也可用 `error` 插槽整体替换；`iconType` 增加 `dots`（三点跳动）与 `wave`（柱状起伏），新增 `iconSize` 调图标尺寸
+- **snake-verification-code:** 新增 `remaining`（剩余整秒），与 `canGetCode` 一起暴露，可在按钮旁显示「剩余 59s」或做无障碍播报
+
+### 🐛 Bug Fixes | 修复
+
+- **snake-verification-code:** 倒计时改为按「绝对截止时刻」推进，不再每秒把剩余秒数减一：H5 切后台、小程序挂起或主线程被长任务阻塞后回到页面按真实时间一次追平，不会越走越慢
+- **snake-verification-code:** 切换语言或修改 `startText` / `changeText` / `endText` 时立即按当前阶段重发一次 `change`，不用等下一秒的 `tick`
+- **snake-input:** `focus` 初始为 `true` 时组件直接报 `Cannot access 'isDisabled' before initialization`：`immediate` 监听在 `isDisabled` 声明之前同步执行，把尺寸与禁用态的声明提到监听之前，聚焦场景恢复正常
+
+### ⚙️ Changes | 变更
+
+- **snake-loadmore（行为变更）:** 文案两侧分隔线默认由整行收窄为 24px 短横，可用 `lineLength` 调长度、`line` 整体关闭；传 `50%` 这类百分比仍可铺满文字两侧
+- **snake-loadmore:** `lineLength` / `iconSize` 的裸数字按 375 稿 px 处理，带单位字符串原样生效
+- **snake-verification-code:** 倒计时进行中修改 `seconds` 不打断当前这一轮，新时长从下一次 `start()` 生效；`reset()` 后 `remaining` 恢复为配置值，文案回落 `endText`
+
+### ✏️ Documentation | 文档
+
+- **snake-fab:** 新增组件文档与演示页（八种停靠位置、方向翻转、拖动吸边、自定义触发器、受控展开）
+- **snake-loadmore:** 补充加载失败与重试、动画形态、结束线长度与自定义内容示例
+- **snake-verification-code:** 补充「计时精度」与跨页面续跑说明；示例页重写为真实发送流程（手机号校验、模拟请求、状态面板与 H5 刷新续跑）
+
 ## [0.1.5](https://github.com/purenia-ai/snake-ui/compare/v0.1.4...v0.1.5)（2026-11-30）
 
 ### ✨ Features | 新功能
