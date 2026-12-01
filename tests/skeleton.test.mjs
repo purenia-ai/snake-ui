@@ -14,7 +14,7 @@ test('skeleton exposes stable defaults and switches between template and content
     assert.match(source, /animation:\s*undefined/);
     assert.match(source, /rows:\s*3/);
     assert.match(source, /titleWidth:\s*'40%'/);
-    // 尺寸默认值对齐 wot-ui / uView-Pro 的量级（0.0.6 单位迁移时被机械折半过）
+    // 尺寸默认值对齐同类组件库的量级（0.0.6 单位迁移时被机械折半过）
     assert.match(source, /titleHeight:\s*16/);
     assert.match(source, /rowsHeight:\s*12/);
     assert.match(source, /avatarSize:\s*32/);

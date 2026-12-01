@@ -124,7 +124,7 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 - **snake-skeleton:** 新增 `animation`（`shimmer` / `pulse` / `none`），旧的 `animated` 布尔开关保留兼容且优先级更低；`pulse` 只动透明度、交给合成层处理，长列表与低端机上比逐帧重绘背景的 `shimmer` 更省
 - **snake-skeleton:** 新增 `label` 无障碍文案：`loading` 时写入根节点 `aria-label` 并补 `aria-busy`，快速模式的占位块整体 `aria-hidden`，读屏不再逐个朗读空块
 - **snake-skeleton:** `snake-skeleton-item` 新增 `size`（宽高同值），圆形/方形占位不必再写两遍尺寸，显式 `width` / `height` 仍然优先
-- **snake-tag:** 新增标签组件：主题、尺寸、镂空、圆角、可关闭与左侧图标（`icon` 与 `icon` 插槽二选一）；默认档位 24px 高 / 12px 字号（对齐 wot-ui，`medium` / `small` / `mini` 依次 20 / 18 / 16px）；镂空描边由 `::after` 缩放 50% 绘制，`hairLine` 可关闭；实心态用 `customStyle` 自定义背景色时描边自动透明（与 `snake-button` 一致），关闭图标由原生 `view` 承载并把点击热区扩到 18px
+- **snake-tag:** 新增标签组件：主题、尺寸、镂空、圆角、可关闭与左侧图标（`icon` 与 `icon` 插槽二选一）；默认档位 24px 高 / 12px 字号（对齐同类组件库，`medium` / `small` / `mini` 依次 20 / 18 / 16px）；镂空描边由 `::after` 缩放 50% 绘制，`hairLine` 可关闭；实心态用 `customStyle` 自定义背景色时描边自动透明（与 `snake-button` 一致），关闭图标由原生 `view` 承载并把点击热区扩到 18px
 - **snake-action-sheet:** 新增动作面板：基于 `snake-popup` 的底部动作列表，支持标题说明、图标、`disabled`/`loading` 拦截 `select`、`common.cancel` 兜底文案，并暴露 `open` / `close`
 - **snake-action-sheet:** 新增 `action-item` 作用域插槽用于自定义单行内容（行容器、点击与关闭逻辑仍由组件负责）；`loading` 行改为渲染 `snake-loading` 转圈并保留文案，不再只做整行置灰
 - **snake-steps / snake-step:** 新增步骤条：横向与纵向排列，状态由父级 `current` 推导、可用 `status` 覆盖；已完成显示对勾、异常显示叉号并染红标题，`icon` 与 `#icon` 插槽可覆盖图形；新增 `dot` 点状模式；连接线由独立节点按指示器尺寸绘制，不做 JS 测量
@@ -135,9 +135,9 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 
 ### 🐛 Bug Fixes | 修复
 
-- **snake-skeleton:** 快速模式的默认尺寸只有参考实现的一半（标题 9px / 段落 8px / 头像 16px，是 0.0.6 单位迁移时机械折半的结果），灰条细得不像文字行、头像小得像圆点；现在对齐 wot-ui / uView-Pro 的量级：标题 16px、段落 12px、头像 32px
-- **snake-skeleton:** 占位色此前是半透明中性灰叠加，浅色下比两家都更暗、深色下又偏亮；现在取主题的 muted 表面色（`--snake-color-surface-muted`，浅色 `#F1F1F1` / 暗色 `#1A1A1A`，与 uView-Pro 的 `#F1F2F4`、wot-ui 的 `#E5E6EB` 同量级），明暗模式自动切换
-- **snake-skeleton:** 流光高亮带改为半透明叠加（`--snake-skeleton-highlight`，默认 `rgba(120,120,130,0.12)`）：「透明 → 高亮 → 透明」压在底色上，浅色底扫出更深的带（对齐 uView-Pro 的 `#E6E6E6`）、深色底扫出更亮的带（对齐 wot-ui 的 `#F7F8FA`）；系统开启「减少动态效果」时连静止的高亮带一起去掉
+- **snake-skeleton:** 快速模式的默认尺寸只有参考实现的一半（标题 9px / 段落 8px / 头像 16px，是 0.0.6 单位迁移时机械折半的结果），灰条细得不像文字行、头像小得像圆点；现在对齐同类组件库的量级：标题 16px、段落 12px、头像 32px
+- **snake-skeleton:** 占位色此前是半透明中性灰叠加，浅色下比同类实现都更暗、深色下又偏亮；现在取主题的 muted 表面色（`--snake-color-surface-muted`，浅色 `#F1F1F1` / 暗色 `#1A1A1A`，与主流组件库同量级），明暗模式自动切换
+- **snake-skeleton:** 流光高亮带改为半透明叠加（`--snake-skeleton-highlight`，默认 `rgba(120,120,130,0.12)`）：「透明 → 高亮 → 透明」压在底色上，浅色底扫出更深的带（约 `#E6E6E6`）、深色底扫出更亮的带（约 `#F7F8FA`）；系统开启「减少动态效果」时连静止的高亮带一起去掉
 - **snake-skeleton:** `snake-skeleton-item` 的 `width` / `height` / `radius` 默认值此前以内联样式写死，未传 props 时主题变量对占位块的尺寸与圆角完全无效；现在只有显式传值才写内联样式，其余交给形态类名读取 `--snake-skeleton-*`
 - **snake-skeleton:** 快速模式的头像间距与段落间距是内联 `margin`，无法主题化；现在改为 `--snake-skeleton-avatar-gap` / `--snake-skeleton-title-gap` / `--snake-skeleton-row-gap` 三个变量，默认值与旧表现一致
 - **snake-search:** 清除控件改为「有内容就显示」，不再依赖聚焦：原实现是 `v-if="keyword && clearabled && focused"`，输入后点空白处失焦按钮即消失，只能再点一次输入框才能清空；顺带移除了靠 100ms 延时抢点击的 blur hack
@@ -153,12 +153,12 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 - **snake-input / snake-textarea:** 失焦不再重复派发 `input` / `update:modelValue`：原实现每次失焦都会用当前值再派发一遍，业务在 `@input` 里做防抖请求时会多发一次；`change` 也改为「失焦且值确实变化」才派发，与文档一致
 - **snake-input / snake-textarea:** 输入法合成被失焦打断时（`compositionstart` 后直接 `blur`，`compositionend` 不再触发）`composing` 不会复位，之后的输入会被永久吞掉；现在失焦兜底复位
 - **snake-textarea:** 字数统计改为按码点计数：`String.length` 会把 emoji 与生僻字算成 2，实测输入两个 emoji 显示 `4/80`
-- **snake-input / snake-textarea:** `readonly` 的点击不可达：原生输入框被 `disabled` 后会吞掉点击（小程序端尤其明显），现在 `readonly` 渲染透明遮罩承接并派发 `click`，「点输入框打开选择器」可用；`disabled` 则彻底不派发 `click`（对齐 uView）
+- **snake-input / snake-textarea:** `readonly` 的点击不可达：原生输入框被 `disabled` 后会吞掉点击（小程序端尤其明显），现在 `readonly` 渲染透明遮罩承接并派发 `click`，「点输入框打开选择器」可用；`disabled` 则彻底不派发 `click`（对齐同类实现）
 - **snake-input / snake-textarea:** 补 `defineExpose`（`focus` / `blur` / `clear`）：此前无法通过 ref 聚焦或清空，下一步输入、验证码等流程只能靠用户手点
 - **snake-input / snake-textarea:** `defineOptions` 补 `addGlobalClass: true`，与库内其他组件一致
 - **snake-textarea:** `size` 属性此前完全无效：模板里拼了 `snake-textarea--small/--large` 类名，但样式表里没有对应规则，三档尺寸渲染完全一致；现在按档位缩放高度（64 / 80 / 112）与字号（13 / 14 / 16）
 - **snake-textarea:** `height` 属性此前形同虚设：默认 `60` 被样式里的 `min-height: 80px` 顶掉，实际永远 80；现在 `height` 同时写容器与原生控件的最小高度，小于档位高度也不会溢出
-- **snake-input:** `size` 此前只改最小高度，字号与图标固定 14 / 16，三档看起来差别很小；现在高度、字号、图标同表联动（32/13/14、40/14/16、48/16/18），并对齐 uView-Pro 的三档思路
+- **snake-input:** `size` 此前只改最小高度，字号与图标固定 14 / 16，三档看起来差别很小；现在高度、字号、图标同表联动（32/13/14、40/14/16、48/16/18），并对齐同类组件的三档思路
 - **snake-input / snake-textarea:** 字号与高度改为 CSS 变量驱动，`size` / `height` / `fontSize` 优先级明确（档位 < 变量 < 属性）
 - **snake-input:** 占位文字与输入文本没有垂直居中：H5 下 `uni-input` 被框架样式死定在 `1.4em`（14px 字号时 19.6px），内部文本盒只有 16px 且贴顶，在 40px 行里整体偏高 1.8px；现在原生控件按档位变量定高（`--snake-input-current-height`），实测占位符、标签、输入框三者中心线完全对齐
 - **snake-form:** 新增 `disabled`，会下发到输入框、文本域、开关、滑块、单选组与复选组；输入框与文本域在禁用态下不再派发 `click`。表单项可用自身 `disabled` 覆盖
@@ -189,7 +189,7 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 - **snake-skeleton:** 主题变量由 2 个增至 13 个：新增 6 个形态尺寸变量、2 个动画周期变量、3 个间距变量
 - **snake-skeleton:** 内部注入契约 `SkeletonContext` 的 `animated` 换成 `animation`，类名 `snake-skeleton-item--animated` 拆为 `--animation-shimmer` / `--animation-pulse`；仅影响自己实现 provider 或覆盖该类名的宿主
 - **version:** 版本号进入 `0.1.0`；本批新增的 9 个组件目录（6 个公开组件 + 3 个子项）API 冻结，后续只增不改
-- **size:** 默认尺寸按 375 稿对齐 wot-ui / uView-Pro —— `snake-tag` 24px 高 / 12px 字号、`snake-collapse-item` 标题 15px 内容 14px、`snake-step` 标题 14px 描述 12px、`snake-grid-item` 文案 14px、`snake-swipe-action` 按钮 80px / 14px；`snake-action-sheet` 已落在两家区间内，未调整
+- **size:** 默认尺寸按 375 稿对齐同类组件库 —— `snake-tag` 24px 高 / 12px 字号、`snake-collapse-item` 标题 15px 内容 14px、`snake-step` 标题 14px 描述 12px、`snake-grid-item` 文案 14px、`snake-swipe-action` 按钮 80px / 14px；`snake-action-sheet` 已落在同类实现区间内，未调整
 - **snake-step:** 连接线由 `::after` 伪元素改为真实节点 + `v-if` 判末，不再依赖 `:last-child`（WXSS 选择器白名单里没有伪类，小程序端会漏画最后一段）；横向等分宽度从父级 scoped 后代选择器移到子项自身的 `flex: 1 1 0`，避免跨组件作用域失效后整排挤到左侧
 - **snake-step:** `alignCenter` 补回真实语义并默认 `true`（横向本来就居中，此前该 prop 不生效）；关闭后圆点靠左、文字左对齐。标题与描述改用 `overflow-wrap: break-word`，订单号、运单号不再被逐字劈成两行；错误态标题跟随状态色；纵向最后一项去掉多余底部内边距；图标字号改由 `--snake-step-icon-size` 控制（默认 13px）
 - **snake-swipe-action:** 同组互斥改为模块级登记表（`registry.ts`）：原实现把 `activeClose` 写在 `<script setup>` 里，编译后是 `setup()` 的局部变量、每实例私有，互斥从未生效，两项可以同时停在展开态；现在触摸开始与展开时都会收起其他项
@@ -198,20 +198,20 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 - **snake-swipe-action:** 插槽按钮宽度改为实测（`getRect`），props 推导值仅作兜底：原实现只用 `actions.length × buttonWidth` 当宽度，且 `handleTouchStart` 在 `actions` 为空时直接返回，只传 `#actions` 插槽时完全滑不动
 - **snake-swipe-action:** `threshold` 钳制到按钮总宽，避免阈值大于总宽时永远打不开；停留状态与位移解耦，`open` / `close` 只在状态真正变化时派发
 - **snake-search:** 新增 `#left` / `#right` 插槽：前者替换左侧搜索图标，后者挂在清除控件之后（扫码、语音等附加入口）；新增主题变量 `--snake-search-action-max-width`（右侧按钮展开上限，默认 200px）
-- **snake-input:** 新增 `clearTrigger`（`always` / `focus`）、`showWordLimit`（右侧字数统计）、`error`（外部强制错误态）三个道具，补齐 wot-ui 的对应能力
+- **snake-input:** 新增 `clearTrigger`（`always` / `focus`）、`showWordLimit`（右侧字数统计）、`error`（外部强制错误态）三个道具，补齐同类组件库的对应能力
 - **snake-textarea:** 新增 `formatter` / `formatTrigger` / `trim` 与 `error`，格式化与去空格语义与 `snake-input` 对齐；新增 `clear` / `click` 事件
 - **snake-input:** 新增 `height`（覆盖档位高度）、`placeholderClass`、`customInputClass` 三个道具；`snake-textarea` 新增 `placeholderClass`、`disableDefaultPadding`
 - **libs:** 新增 `fieldSize.ts` 尺寸表，Input 与 Textarea 共用同一套高度/字号/图标数值，避免两个组件各写一份魔法数字继续漂移；两组件各补 6~11 个组件级主题变量（`--snake-input-*` / `--snake-textarea-*`）
-- **snake-form:** 新增 `asteriskPosition`（`start` / `end`）与 `hideAsterisk`，与 `disabled`、`validateTrigger` 一样支持 Form 定默认值、FormItem 覆盖（空字符串表示继承），对齐 wot-ui 的表单级默认配置
+- **snake-form:** 新增 `asteriskPosition`（`start` / `end`）与 `hideAsterisk`，与 `disabled`、`validateTrigger` 一样支持 Form 定默认值、FormItem 覆盖（空字符串表示继承），对齐同类组件库的表单级默认配置
 - **snake-form-item:** 新增 14 个组件级主题变量（`--snake-form-item-padding`、`--snake-form-label-*`、`--snake-form-asterisk-color`、`--snake-form-border-color`、`--snake-form-message-*` 等），此前只能改全局色板或写 `customStyle`
 - **snake-select → snake-picker:** 组件改名（不保留旧名）：它是基于 `picker-view` 的底部滚轮，没有触发入口、没有选中值，`v-model` 只控制弹层开合——叫 `select` 与业界语义（有输入框、有值的选择控件）和库内「`snake-` + 原生标签」的约定都不符，故统一为 `snake-picker`：`snake-select` 标签、`SelectProps` / `SelectEmits` / `SelectExpose` / `SelectItem` / `SelectResult` 等类型、`snake-select__*` 类名与 `--snake-select-*` 主题变量全部改为 `picker`，文档路径改为 `/components/picker`。`select` 名称腾出，留给后续真正带触发框的选择控件
-- **snake-parse → snake-rich-text:** 组件改名（不保留旧名）：`parse` 描述的是「解析」这个动作，而组件交付的是渲染后的富文本；uni-app 原生叫 `rich-text`，wot-ui 用 `wd-rich-text`，uView-Pro 已删除 `u-parse`（文档标注「该组件已废弃」），只有 uView 2.x / uview-plus 还沿用 `up-parse`。标签改为 `snake-rich-text`，类型改为 `RichTextProps` / `RichTextEmits`，文档路径改为 `/components/rich-text`；15 个道具与 `up-parse` 同名，迁移只需换标签
+- **snake-parse → snake-rich-text:** 组件改名（不保留旧名）：`parse` 描述的是「解析」这个动作，而组件交付的是渲染后的富文本；uni-app 原生叫 `rich-text`，同类组件库多已改用 `rich-text` 命名，只有旧版实现沿用 `up-parse` / `u-parse`。标签改为 `snake-rich-text`，类型改为 `RichTextProps` / `RichTextEmits`，文档路径改为 `/components/rich-text`；15 个道具与 `up-parse` 同名，迁移只需换标签
 - **snake-rich-text → snake-cms-rich-text:** 原 `snake-rich-text` 是 `snake-cms` 的富文本区块薄封装（`libs/cms/blocks.ts` 里 `richtext` 指向它），名字让给渲染组件后改为 `snake-cms-rich-text`，类型改为 `CmsRichTextProps`；CMS 数据里的 `richtext` 块 key 不变，线上装修数据不受影响
 - **snake-checkbox-group / snake-radio-group:** 子项上下文新增合并后的 `disabled`，子项优先读它；即使 group 自身没写 `disabled`，Form 的禁用也能穿透到每个 checkbox / radio
 - **snake-picker:** 新增 `itemHeight`（默认 44）与 `visibleItemCount`（默认 6）：弹层高度 = 行高 × 可见行数（默认 264px，此前固定 250px、行高由框架默认 34px 决定）；补齐 `change` 事件（滚动落定即派发）、`beforeConfirm` 异步拦截（必须显式放行）、`open` / `close` 方法、`rootPortal`、`disabled`、`emptyText`
 - **snake-picker:** 无数据时渲染空态文案（此前是一块空白滚轮面板）；滑动中或等待拦截器时确认按钮置灰，拦截器等待期间不会误关弹层
 - **snake-picker:** 新增 `round`（默认 `true`）：面板圆角交给 `snake-popup` 的 `round` 绘制，与其它底部弹层同一套参数，`false` 即直角、数字/字符串按 CSS 尺寸；组件不再自建 `--snake-picker-panel-radius`
-- **snake-picker:** 视觉重做，对齐 wot-ui / uView-Pro：选中行改为「圆角浅色条 + 字重 600」，浅色条左右内缩 12px、圆角 6px、底色取 `--snake-color-background`（整块 `#f1f1f1` 通栏灰条会被当成禁用块）；浅色条画在组件自己的节点上并压在原生 picker-view 之下（直接给原生 indicator 加底色会盖住选中项文字，靠 z-index 压制在小程序端不可移植）；滚轮遮罩改为表面色 → 透明的渐变；工具栏 44px、标题 15px/600、操作按钮 16px；选中框上下 hairline 改为可选（给 `--snake-picker-indicator-border-color` 一个颜色才画）
+- **snake-picker:** 视觉重做，对齐同类组件库：选中行改为「圆角浅色条 + 字重 600」，浅色条左右内缩 12px、圆角 6px、底色取 `--snake-color-background`（整块 `#f1f1f1` 通栏灰条会被当成禁用块）；浅色条画在组件自己的节点上并压在原生 picker-view 之下（直接给原生 indicator 加底色会盖住选中项文字，靠 z-index 压制在小程序端不可移植）；滚轮遮罩改为表面色 → 透明的渐变；工具栏 44px、标题 15px/600、操作按钮 16px；选中框上下 hairline 改为可选（给 `--snake-picker-indicator-border-color` 一个颜色才画）
 - **snake-picker:** 组件级主题变量由 15 个增至 22 个：新增 `--snake-picker-roller-bg`、`--snake-picker-roller-inset-x`、`--snake-picker-roller-radius`、`--snake-picker-item-active-color`、`--snake-picker-item-active-font-weight`、`--snake-picker-mask-color`、`--snake-picker-title-font-weight`、`--snake-picker-toolbar-padding-x`、`--snake-picker-item-padding-x`，移除 `--snake-picker-panel-radius` 与 `--snake-picker-mask-rgb`
 - **snake-picker:** 工具栏改为标题 `flex: 1` 居中、按钮定宽不换行，长标题不再挤压按钮
 - **snake-picker:** 接入 `snake-form-item`：跟随表单项与整表的 `disabled`，确认成功后触发 `change` 校验（「选完即校验」）
@@ -237,12 +237,12 @@ triggers: ['changelog', 'snake-changelog', '更新日志']
 - **docs:** picker 文档重写：行高与可见行数、样式、异步校验、空态、禁用、表单联动、Methods 与 22 个主题变量；示例页新增异步校验、方法调用与表单联动区块，并把行高 / 可见行数 / 面板圆角 / `rootPortal` / 空数据接入参数面板，补 `change` 实时回显与长文案省略示例
 - **docs:** multi-theme / custom-style 把 `primaryInk` 说明为「整片主色上的前景色」（默认白字，可改墨绿提高对比），示例导航栏与按钮、标签一样用白字；navbar 文档补小程序胶囊避让与半像素底线说明
 - **docs:** color 文档重做：色卡跟着站点明暗开关切换亮 / 暗两套取值，每个语义色展开「加深 / 禁用 / 浅色」并标出令牌后缀；`primaryInk` 单列一节，给出实时对比度读数（默认 `1.98:1`，覆写墨绿 `#073B2A` 后 `6.37:1`）并说明库内组件的反白前景仍读 `--snake-color-white`；补 `primary-deep` / `primary-deeper` 两档深色的用途，文本与界面补暗色取值，遮罩与阴影改为「令牌 / 亮色 / 暗色」三列表；新增「工具类与 SCSS 变量」「对比度与可读性」两节
-- **demo:** 色彩示例页重做：品牌色补 `primaryInk` 前景示例与实时对比度读数，状态色按 `success` / `warning` / `error` / `info` 展开「基准 / 加深 / 禁用 / 浅色」四档（对齐 uView-Pro 的分组方式），文本与表面行显示 `--snake-color-*` 令牌名并支持点按复制色值；遮罩改为盖在模拟内容上、阴影改画在页面背景上，暗色下不再是一块看不见的方块
-- **docs:** rich-text 文档随改名重写：标题改为「RichText 富文本」，新增「与原生 `rich-text` 的区别」对照表与「与 uView 的关系」迁移提示，补「装修区块」说明；示例页路由由 `pages/componentsB/parse` 改为 `richText`，原 CMS 富文本区块示例移到 `cmsRichText`
+- **demo:** 色彩示例页重做：品牌色补 `primaryInk` 前景示例与实时对比度读数，状态色按 `success` / `warning` / `error` / `info` 展开「基准 / 加深 / 禁用 / 浅色」四档（对齐同类组件的分组方式），文本与表面行显示 `--snake-color-*` 令牌名并支持点按复制色值；遮罩改为盖在模拟内容上、阴影改画在页面背景上，暗色下不再是一块看不见的方块
+- **docs:** rich-text 文档随改名重写：标题改为「RichText 富文本」，新增「与原生 `rich-text` 的区别」对照表与迁移提示，补「装修区块」说明；示例页路由由 `pages/componentsB/parse` 改为 `richText`，原 CMS 富文本区块示例移到 `cmsRichText`
 - **specs:** 新增 `specs/2026-11-13-batch1-component-apis.md`，记录第一批组件的 API 设计与四项已确认决策
 
-- **docs:** rich-text 文档补「与其他组件库的对照」（uview-plus `up-parse` / uView-Pro `u-parse` / wot-ui `wd-rich-text` 的迁移映射）、「常见问题」（H5 子路径静态资源 404、表格宽度、内容样式不生效）与 5 个主题变量表；Events 补 `pause` / `fullscreenchange`，并说明解析类参数改动会重新解析
-- **demo:** rich-text 示例页重做（分组对齐 wot-ui）：文章正文排版、三组表格（普通 / 宽表横向滚动 / 合并单元格）、图片预览与 `error-img` 兜底、音视频、链接与锚点跳转、空内容插槽、事件日志，以及 6 个参数开关；内容不再写死灰底与深色文字，改用 `tagStyle` + 主题变量，暗色模式下可直接阅读
+- **docs:** rich-text 文档补「与其他组件库的对照」（历史解析组件到 `snake-rich-text` 的迁移映射）、「常见问题」（H5 子路径静态资源 404、表格宽度、内容样式不生效）与 5 个主题变量表；Events 补 `pause` / `fullscreenchange`，并说明解析类参数改动会重新解析
+- **demo:** rich-text 示例页重做（分组参考同类组件库）：文章正文排版、三组表格（普通 / 宽表横向滚动 / 合并单元格）、图片预览与 `error-img` 兜底、音视频、链接与锚点跳转、空内容插槽、事件日志，以及 6 个参数开关；内容不再写死灰底与深色文字，改用 `tagStyle` + 主题变量，暗色模式下可直接阅读
 - **docs:** 组件总览的 rich-text 条目补描述与关键词（含旧名 `parse`，搜索旧名仍可命中）
 
 ## [0.0.20](https://github.com/purenia-ai/snake-ui/compare/v0.0.19...v0.0.20)（2026-11-11）

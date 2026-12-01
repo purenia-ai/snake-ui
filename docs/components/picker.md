@@ -117,7 +117,7 @@ const selectRef = ref<PickerExpose | null>(null);
 | 工具栏     | 44px 高，标题 15px/600，操作按钮 16px，左右按钮各留 16px 内边距         | `--snake-picker-toolbar-*` / `--snake-picker-title-*`                                         |
 | 长文案     | 单行省略，选项左右各留 12px 内边距                                      | `--snake-picker-item-padding-x`                                                               |
 
-选中框上下默认**不画** hairline（色条已经有边界）。想要 iOS / uView 那种「只有两条线」的样式，把底色关掉、再给 hairline 一个颜色：
+选中框上下默认**不画** hairline（色条已经有边界）。想要 iOS 原生那种「只有两条线」的样式，把底色关掉、再给 hairline 一个颜色：
 
 ```vue
 <snake-picker v-model="show" :list="list" class="line-picker" />

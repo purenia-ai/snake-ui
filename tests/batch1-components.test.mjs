@@ -17,7 +17,7 @@ test('snake-tag 契约：默认实心态、镂空走半像素、关闭独立派�
     assert.match(types, /closable: \{ type: Boolean, default: false \}/);
     assert.match(source, /defineProps\(tagProps\)/);
     assert.match(source, /emit\('close'\)/);
-    // 默认尺寸对齐 wot-ui 的 24px / 12px，避免比同类库偏小
+    // 默认尺寸对齐同类组件库的 24px / 12px，避免偏小
     assert.match(source, /height: var\(--snake-tag-height, 24px\)/);
     assert.match(source, /font-size: var\(--snake-tag-font-size, 12px\)/);
     // 文字区 overflow: hidden 配合 line-height: 1 会裁掉西文下伸部
@@ -94,7 +94,7 @@ test('snake-steps 契约：状态由父级 current 推导，连接线由真实�
     assert.doesNotMatch(stepSource, /word-break: break-all/);
     // 错误态标题跟随状态色
     assert.match(stepSource, /\.snake-step--error \.snake-step__title/);
-    // 标题/描述字号对齐 wot-ui（14 / 12）
+    // 标题/描述字号对齐同类组件库（14 / 12）
     assert.match(stepSource, /font-size: var\(--snake-step-title-size, 14px\)/);
     assert.match(stepSource, /font-size: var\(--snake-step-description-size, 12px\)/);
     assert.doesNotMatch(stepSource, /createSelectorQuery/);
@@ -113,7 +113,7 @@ test('snake-collapse 契约：单值与数组统一归一化，手风琴只保�
     assert.match(itemSource, /maxHeight:/);
     // 标题左侧图标可被插槽覆盖
     assert.match(itemSource, /<slot name="icon">/);
-    // 标题 / 内容字号对齐 wot-ui 与 uView-Pro（15 / 14）
+    // 标题 / 内容字号对齐同类组件库（15 / 14）
     assert.match(itemSource, /font-size: var\(--snake-collapse-font-size, 15px\)/);
     assert.match(itemSource, /font-size: 14px;/);
     assert.doesNotMatch(itemSource, /createSelectorQuery/);
@@ -137,7 +137,7 @@ test('snake-grid 契约：宽度按列等分，外框与内线分别绘制', asy
     // 点击态走 hover-class：WXSS 不支持 :active 伪类
     assert.match(itemSource, /:hover-class="clickable && !disabled \? 'snake-grid-item--hover' : 'none'"/);
     assert.doesNotMatch(itemSource, /--clickable:active/);
-    // 文案字号对齐 uView-Pro 的 14px（原来 12px 偏小）
+    // 文案字号对齐同类实现的 14px（原来 12px 偏小）
     assert.match(itemSource, /font-size: var\(--snake-grid-text-size, 14px\)/);
     assert.doesNotMatch(itemSource, />\s*\*/);
 });
@@ -151,7 +151,7 @@ test('snake-swipe-action 契约：越界重锚、同组互斥走模块登记、�
         'utf8'
     );
 
-    // 按钮宽度向 uView-Pro 的 90px 靠拢但更克制；字号对齐 14px
+    // 按钮宽度向同类实现的 90px 靠拢但更克制；字号对齐 14px
     assert.match(types, /buttonWidth: \{ type: Number, default: 80 \}/);
     assert.match(source, /font-size: var\(--snake-swipe-action-font-size, 14px\)/);
     // 纵向手势判定后不再接管，交给页面滚动

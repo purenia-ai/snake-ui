@@ -91,8 +91,8 @@ const itemStyle = computed(() => {
 }
 /*
  * 流光用「透明 → 高亮 → 透明」的叠加带，底色仍是 background-color：
- * 高亮取中灰的半透明，浅色底上扫出更深的带（对齐 uView 的 #E6E6E6），
- * 深色底上扫出更亮的带（对齐 wot-ui 的 #F7F8FA），一套值吃明暗两套主题。
+ * 高亮取中灰的半透明，浅色底上扫出更深的带（约 #E6E6E6），
+ * 深色底上扫出更亮的带（约 #F7F8FA），一套值吃明暗两套主题。
  */
 .snake-skeleton-item--animation-shimmer {
     background-image: linear-gradient(

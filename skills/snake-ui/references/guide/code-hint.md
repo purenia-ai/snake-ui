@@ -23,7 +23,7 @@ Snake UI 面向 Vue 3 + TypeScript 开发，组件标签、属性、事件和工
 
 ### 包类型入口
 
-`@puresnake/snake-ui` 不维护独立的声明入口，TypeScript 直接把包入口源码 `index.ts` 当作声明（源码即声明，同 wot UI、uView Pro 的源码分发方式）：
+`@puresnake/snake-ui` 不维护独立的声明入口，TypeScript 直接把包入口源码 `index.ts` 当作声明（源码即声明，无需额外生成 `.d.ts`）：
 
 - 每个组件导出自己的 `XxxProps` 与 `XxxEmits` 类型。
 - 全局 API 声明为 `uni.$snake` 与模板中的 `$snake`、`$themeStyle`，随入口源码自动生效。

@@ -215,11 +215,7 @@ test('snake-image drops the image on failure and floors auto height', async () =
     image.props.onError({});
 
     await harness.setProps({});
-    assert.equal(
-        harness.findElement('image'),
-        undefined,
-        'a failed image is unmounted (aligned with wot-ui / uView-Pro)'
-    );
+    assert.equal(harness.findElement('image'), undefined, 'a failed image is unmounted (aligned with peer libraries)');
 
     const placeholder = harness.findElement('view');
     assert.match(harness.classNameOf(placeholder), /snake-image__status--error/);

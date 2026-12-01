@@ -302,7 +302,7 @@ test('input and textarea keep the native value in sync and expose ref methods', 
         read('components/snake-textarea/types.ts')
     ]);
 
-    // 清除按钮默认「有内容就显示」，clearTrigger=focus 可退回聚焦式（对齐 wot-ui）
+    // 清除按钮默认「有内容就显示」，clearTrigger=focus 可退回聚焦式（对齐同类组件库）
     assert.match(input, /const showClear = computed/);
     assert.match(input, /props\.clearTrigger === 'always' \|\| focused\.value/);
     assert.match(inputTypes, /clearTrigger\?: InputClearTrigger/);
@@ -321,7 +321,7 @@ test('input and textarea keep the native value in sync and expose ref methods', 
         assert.match(source, /composing\.value = false;\s*\n\s*const raw = readEventValue/);
         // change 只在失焦且值确实变化时派发
         assert.match(source, /if \(next !== valueAtFocus\) emit\('change', next\)/);
-        // 禁用态不派发 click（对齐 uView 的 click 语义），包含 Form/FormItem 下发的禁用
+        // 禁用态不派发 click（对齐既有 click 语义），包含 Form/FormItem 下发的禁用
         assert.match(source, /if \(isDisabled\.value\) return;\s*\n\s*emit\('click', event\)/);
         // 字数按码点统计，emoji 与生僻字只算一个
         assert.match(source, /Array\.from\(innerValue\.value\)\.length/);

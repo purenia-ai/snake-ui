@@ -292,7 +292,7 @@ function blur() {
     hideKeyboard();
 }
 
-/** 根节点点击：只读态由遮罩转发，禁用态不派发（对齐 uView 的 inputClick 语义）。 */
+/** 根节点点击：只读态由遮罩转发，禁用态不派发（与表单控件语义一致）。 */
 function onRootClick(event: unknown) {
     if (isDisabled.value) return;
     emit('click', event);

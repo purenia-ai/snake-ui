@@ -54,7 +54,7 @@ test('snake-action-sheet exposes a default slot so it can be used as a titled sh
     assert.match(component, /<\/slot>\s*<view v-if="showCancel" class="snake-action-sheet__gap" \/>/);
 });
 
-test('snake-action-sheet forwards popup lifecycle events as wot-compatible names', async () => {
+test('snake-action-sheet forwards popup lifecycle events under compatible names', async () => {
     const typeContract = await types();
     const component = await source();
 

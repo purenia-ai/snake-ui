@@ -34,7 +34,7 @@ preview: /pages/componentsA/tag/index
 
 ## 尺寸与图标
 
-`size` 支持 `default` / `medium` / `small` / `mini`，默认档位按 375 稿对齐 wot-ui：
+`size` 支持 `default` / `medium` / `small` / `mini`，默认档位按 375 稿对齐同类组件库：
 
 | `size`    | 高度 | 字号 | 左右内边距 | 图标 |
 | --------- | ---- | ---- | ---------- | ---- |

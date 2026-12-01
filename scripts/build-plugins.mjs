@@ -6,7 +6,7 @@
  * 运行期交给 Node。Node 不转译 `node_modules` 里的 .ts（ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING），
  * 所以必须随包发布 ESM / CJS 双份 JS，由 package.json 的 exports 条件分别指向；`types` 仍指向源码。
  *
- * 产物（与 uview-pro 的 plugins 布局一致，随包提交，发布时无需再装依赖）：
+ * 产物（plugins 布局随包提交，发布时无需再装依赖）：
  *   plugins/index.mjs / index.cjs     —— 两个再导出入口
  *   plugins/root/dist/*.mjs / *.cjs   —— 编译后的实现
  *
