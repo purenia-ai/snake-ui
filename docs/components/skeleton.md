@@ -52,7 +52,7 @@ preview: /pages/componentsA/skeleton/index
 `SkeletonItem` 有四种形态：`text`（默认 100% × 16px）、`rect` 与 `image`（默认 100% × 100px）、`circle`（默认 32 × 32）。未传 `width` / `height` / `radius` 时取形态的 CSS 默认值，可以直接用主题变量统一调整（见[主题变量](#主题变量)）。圆形占位通常宽高相同，用 `size` 一次给两个值即可：`<snake-skeleton-item variant="circle" size="120rpx" />`。
 
 ::: tip 为什么不提供 `row-col` 声明式配置
-wot-ui 用 `rowCol` 数组声明行列，适合「整齐等分」的宫格；Snake UI 选择 `template` 插槽 + `SkeletonItem`：可嵌套、可循环、可封装成业务组件（例如全局的 `product-skeleton`），不受行列模型限制。宫格本身用两行 `v-for` 就能表达：
+常见实现用 `rowCol` 数组声明行列，适合「整齐等分」的宫格；Snake UI 选择 `template` 插槽 + `SkeletonItem`：可嵌套、可循环、可封装成业务组件（例如全局的 `product-skeleton`），不受行列模型限制。宫格本身用两行 `v-for` 就能表达：
 
 ```vue
 <view v-for="row in 2" :key="row" style="display: flex; gap: 8px">
@@ -82,7 +82,7 @@ H5 端会跟随系统的「减少动态效果」偏好（`prefers-reduced-motion
 
 ## 主题与尺寸
 
-占位色默认取主题的 muted 表面色（`--snake-color-surface-muted`：浅色 `#F1F1F1`、暗色 `#1A1A1A`），与 uView-Pro 的 `#F1F2F4`、wot-ui 的 `#E5E6EB` 同一量级，并且跟着明暗主题自动切换。需要品牌化时覆盖变量即可，不必改 `props`：
+占位色默认取主题的 muted 表面色（`--snake-color-surface-muted`：浅色 `#F1F1F1`、暗色 `#1A1A1A`），与主流组件库同一量级，并且跟着明暗主题自动切换。需要品牌化时覆盖变量即可，不必改 `props`：
 
 ```vue
 <view
@@ -168,21 +168,21 @@ H5 端会跟随系统的「减少动态效果」偏好（`prefers-reduced-motion
 | `animation`   | 动画类型，未传时继承 Skeleton 容器                     | `shimmer \| pulse \| none`        | 继承容器 |
 | `customStyle` | 根节点样式                                             | `string \| object \| array`       | `''`     |
 
-## 与其他组件库的对照
+## 能力一览
 
-| 能力         | wot-ui `wd-skeleton`     | uView-Pro `u-skeleton`      | Snake UI                                    |
-| ------------ | ------------------------ | --------------------------- | ------------------------------------------- |
-| 默认尺寸     | 文本 16px / 圆形 48px    | 标题与段落 18px / 头像 32px | 标题 16px / 段落 12px / 头像 32px           |
-| 占位色       | `#E5E6EB`（实色）        | `#F1F2F4`（实色）           | 主题 `surface-muted`：`#F1F1F1` / `#1A1A1A` |
-| 快速模式     | `theme` 预设             | `rows` / `title` / `avatar` | 同 uView-Pro，属性同名同义                  |
-| 自定义结构   | `row-col` 声明式数组     | 无（只能快速模式）          | `template` 插槽 + `SkeletonItem`，可嵌套    |
-| 占位块复用   | 无独立占位组件           | 无独立占位组件              | `snake-skeleton-item` 可单独使用            |
-| 动画         | `gradient` / `flashed`   | 单一流光                    | `shimmer` / `pulse` / `none`                |
-| 主题变量     | 11 个 `--wot-skeleton-*` | 无（写死 `#f1f2f4`）        | 13 个 `--snake-skeleton-*`                  |
-| 减少动态效果 | 未处理                   | 未处理                      | 跟随 `prefers-reduced-motion`               |
-| 无障碍       | 未处理                   | 未处理                      | `aria-busy` / `aria-hidden` / `label`       |
+| 能力         | Snake UI                                    |
+| ------------ | ------------------------------------------- |
+| 默认尺寸     | 标题 16px / 段落 12px / 头像 32px           |
+| 占位色       | 主题 `surface-muted`：`#F1F1F1` / `#1A1A1A` |
+| 快速模式     | `rows` / `title` / `avatar`，属性同名同义   |
+| 自定义结构   | `template` 插槽 + `SkeletonItem`，可嵌套    |
+| 占位块复用   | `snake-skeleton-item` 可单独使用            |
+| 动画         | `shimmer` / `pulse` / `none`                |
+| 主题变量     | 13 个 `--snake-skeleton-*`                  |
+| 减少动态效果 | 跟随 `prefers-reduced-motion`               |
+| 无障碍       | `aria-busy` / `aria-hidden` / `label`       |
 
-从 uView 迁移只需换标签：`animate` 换成 `animation`（`animated` 仍兼容），其余属性名与语义一致。
+从已有骨架屏组件迁移只需换标签：`animate` 换成 `animation`（`animated` 仍兼容），其余属性名与语义一致。
 
 ## 常见问题
 

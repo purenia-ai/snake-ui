@@ -1,8 +1,7 @@
 /**
  * QRCode for JavaScript —— 纯算法二维码编码器（无 DOM / Canvas 依赖）。
  *
- * 移植自 wot-ui `wd-qr-code` 组件（MIT License），其原始实现基于
- * davidshimjs / Kazuhiko Arase 的 qrcode-generator。算法本体未做改动，
+ * 算法来自 davidshimjs / Kazuhiko Arase 的 qrcode-generator（MIT License），算法本体未做改动，
  * 仅按 snake-ui 代码风格重排并裁剪为二维码矩阵生成所需的最小接口。
  */
 

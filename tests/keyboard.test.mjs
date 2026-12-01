@@ -113,7 +113,7 @@ test('snake-keyboard uses hover-class feedback instead of :active and keeps WXSS
     assert.match(component, /:hover-stay-time="100"/);
     assert.doesNotMatch(component, /:active/);
     // 按下态用中性灰：按键是常规输入控件，不该染品牌色的浅绿。
-    // 取 divider(#e4e7ed) 而不是 border(#dcdfe6)：两家参考实现按下的灰都在这一档
+    // 取 divider(#e4e7ed) 而不是 border(#dcdfe6)：同类参考实现按下的灰都在这一档
     assert.match(
         component,
         /\.snake-keyboard__key--hover \{\s*background-color: var\(--snake-keyboard-key-hover-bg, var\(--snake-color-divider, #e4e7ed\)\);/
@@ -162,7 +162,7 @@ test('snake-keyboard exposes theme variables and localized labels', async () => 
     ]) {
         assert.ok(component.includes(token), `${token}: missing theme variable`);
     }
-    // 键高 56px 对齐 wot-ui 的行距（48 + 8），字号 26px 高于两家的 25 / 24
+    // 键高 56px 对齐常见实现的行距（48 + 8），字号 26px 高于同类实现的 25 / 24
     assert.match(component, /height: var\(--snake-keyboard-key-height, 56px\)/);
     assert.match(component, /font-size: var\(--snake-keyboard-key-font-size, 26px\)/);
     assert.match(component, /height: var\(--snake-keyboard-car-key-height, 48px\)/);
@@ -180,7 +180,7 @@ test('snake-keyboard ships a car-plate pad with 10 columns and a language switch
     const typeContract = await types();
     const constants = await read('components/snake-keyboard/constants.ts');
 
-    // 省份页 36 键、字母页 34 键；车牌不使用字母 I 与 O，与 uView-Pro / wot-ui 的参考表一致
+    // 省份页 36 键、字母页 34 键；车牌不使用字母 I 与 O，与同类实现的参考表一致
     const areas = constants.match(/CAR_KEYBOARD_AREAS = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g);
     const plates = constants.match(/CAR_KEYBOARD_KEYS = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g);
     assert.equal(areas.length, 36);

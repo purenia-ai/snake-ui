@@ -82,7 +82,7 @@ test('snake-image remounts the image through state instead of a key counter', as
 test('snake-image splits the placeholders and floors auto height', async () => {
     const source = await readComponent();
 
-    // 两个占位拆成独立 v-if（对齐 wot-ui / uView-Pro）：语义等价，且不再是一条会被分配自动 key 的链。
+    // 两个占位拆成独立 v-if（对齐同类组件库）：语义等价，且不再是一条会被分配自动 key 的链。
     assert.doesNotMatch(source, /v-else-if="status === 'error'/);
     assert.match(source, /v-if="isLoading && showLoading"/);
     assert.match(source, /v-if="status === 'error' && showError"/);

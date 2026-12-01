@@ -82,15 +82,11 @@ App-NVue 通过内置 WebView 渲染复杂内容；`iframe`、`embed` 等嵌入�
 | --------- | ---------------------------------------- |
 | `default` | `content` 尚未解析出节点时显示的占位内容 |
 
-## 与其他组件库的对照
+## 从其他富文本组件迁移
 
-| 其他库                        | 本组件            | 迁移说明                                                                                                             |
-| ----------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| uview-plus `up-parse`         | `snake-rich-text` | 底座同为 mp-html，15 个道具逐个同名（`content`、`tagStyle`、`lazyLoad`、`selectable`、`scrollTable` 等），直接换标签 |
-| uView-Pro `u-parse`（已废弃） | `snake-rich-text` | 旧组件用 `:html`，迁移时改为 `:content`；uView-Pro 已删除该组件，无同名替代                                          |
-| wot-ui `wd-rich-text`         | `snake-rich-text` | `image-click` → `imgtap`，`link-click` → `linktap`，`enable-anchor` → `useAnchor`，`loading-image` → `loadingImg`    |
+旧组件用 `:html` 传内容，本组件改为 `:content`；15 个道具逐个同名（`content`、`tagStyle`、`lazyLoad`、`selectable`、`scrollTable` 等），通常只需换标签。事件名对照：`image-click` → `imgtap`、`link-click` → `linktap`、`enable-anchor` → `useAnchor`、`loading-image` → `loadingImg`。
 
-与 wot-ui 的差别在于交互归属：`snake-rich-text` 保持 mp-html / uView 血统的行为，外链按 `copyLink` 复制或打开、站内路径自动 `navigateTo`、锚点自动滚动；wot-ui 只抛事件、跳转全部交给业务。需要在跳转前做埋点或改写链接时，先监听 `linktap`，再在回调里自行导航。
+本组件保持 mp-html 血统的交互归属：外链按 `copyLink` 复制或打开、站内路径自动 `navigateTo`、锚点自动滚动，跳转不交给业务。需要在跳转前做埋点或改写链接时，先监听 `linktap`，再在回调里自行导航。
 
 ## 安全与兼容
 

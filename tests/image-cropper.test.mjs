@@ -267,7 +267,7 @@ test('geometry is imported rather than reimplemented inside the component', asyn
 test('wheel-house dead code from the reference implementation stays out', async () => {
     const source = await read('components/snake-image-cropper/snake-image-cropper.vue');
 
-    // wot-ui 里 throttle() / isThrottleActive / moveThrottleTimer 从未被调用
+    // 同类实现里 throttle() / isThrottleActive / moveThrottleTimer 从未被调用
     assert.doesNotMatch(source, /isThrottleActive/);
     assert.doesNotMatch(source, /moveThrottleTimer/);
     assert.doesNotMatch(source, /function throttle\s*\(/);
