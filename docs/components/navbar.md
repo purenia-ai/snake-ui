@@ -36,7 +36,9 @@ preview: /pages/componentsA/navbar/index
 
 ## 底色与前景色
 
-默认取主题表面色做底、主题文字色做前景。需要整条品牌色时传 `background`，并同时传 `title-color` 与 `back-icon-color`（示例应用取 `--snake-color-primary-ink`，默认白字，与按钮、标签的实心主色一致；主色偏亮又需要更高对比的主题把它覆写成墨绿即可）。底部分隔线是半像素（`::after` + `scaleY(0.5)`），与小程序原生导航栏同样粗细。
+默认取主题表面色做底、主题文字色做前景。需要整条品牌色时传 `background`，并同时传 `title-color` 与 `back-icon-color`（示例应用取 `--snake-color-primary-ink`，默认白字，与按钮、标签的实心主色一致；主色偏亮又需要更高对比的主题把它覆写成墨绿即可）。
+
+底部分隔线是半像素（`::after` + `scaleY(0.5)`），与小程序原生导航栏同样粗细。
 
 ## API
 

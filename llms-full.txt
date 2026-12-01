@@ -1144,7 +1144,9 @@ async function beforeConfirm(value, selectedOptions) {
 
 ## 实现说明
 
-弹层结构参考 [wot-ui](https://github.com/wot-ui/wot-ui) 的 `wd-cascader`（MIT）移植，数据处理（路径回显、异步缓存、任意级可选）与其保持一致。弹层和列头都复用本库组件：外层是 [snake-action-sheet](/components/action-sheet)（标题栏 + `close` 插槽 + 进出场事件），列头是 [snake-tabs](/components/tabs)（`bar-match-item` 让下划线贴合当前层文案，并自动把当前列滚到中间）。因此与 wot-ui 有一处接口差异：`close-on-click-modal` 在本库叫 `close-on-click-overlay`（与 `snake-select-picker` 一致）。
+弹层结构参考 [wot-ui](https://github.com/wot-ui/wot-ui) 的 `wd-cascader`（MIT）移植，数据处理（路径回显、异步缓存、任意级可选）与其保持一致。
+
+弹层和列头都复用本库组件：外层是 [snake-action-sheet](/components/action-sheet)（标题栏 + `close` 插槽 + 进出场事件），列头是 [snake-tabs](/components/tabs)（`bar-match-item` 让下划线贴合当前层文案，并自动把当前列滚到中间）。因此与 wot-ui 有一处接口差异：`close-on-click-modal` 在本库叫 `close-on-click-overlay`（与 `snake-select-picker` 一致）。
 
 <!-- Source: docs/components/cell.md -->
 
@@ -4139,7 +4141,9 @@ H5 端的 `tempFilePath` 是 base64 形式，需要上传成文件时先转 `Blo
 
 传入 `show-error="false"` 可隐藏失败反馈。两个状态的渲染优先级均为：同名插槽 > `loading-img` / `error-img` > 默认图标；占位图自身请求失败时同样回退到默认图标，不会停留在空白状态。`src` 为空时按占位图标显示。
 
-替换 `src` 时图片节点保持常驻，只重置状态，因此不会打断淡入或多发一次请求；失败态则会卸载图片节点，由占位层接管显示，`reload()` 重新挂载节点完成"同地址重试"。`height="auto"` 下失败态由占位层撑高（不小于 60px），容器不会塌成 0；若同时关闭 `show-error`，失败态没有任何占位内容，容器高度为 0，此时请给 `width` / `height` 显式赋值。
+替换 `src` 时图片节点保持常驻，只重置状态，因此不会打断淡入或多发一次请求；失败态则会卸载图片节点，由占位层接管显示，`reload()` 重新挂载节点完成"同地址重试"。
+
+`height="auto"` 下失败态由占位层撑高（不小于 60px），容器不会塌成 0；若同时关闭 `show-error`，失败态没有任何占位内容，容器高度为 0，此时请给 `width` / `height` 显式赋值。
 
 ## 视口懒加载
 
@@ -5364,7 +5368,9 @@ onReachBottom(() => {
 
 ## 底色与前景色
 
-默认取主题表面色做底、主题文字色做前景。需要整条品牌色时传 `background`，并同时传 `title-color` 与 `back-icon-color`（示例应用取 `--snake-color-primary-ink`，默认白字，与按钮、标签的实心主色一致；主色偏亮又需要更高对比的主题把它覆写成墨绿即可）。底部分隔线是半像素（`::after` + `scaleY(0.5)`），与小程序原生导航栏同样粗细。
+默认取主题表面色做底、主题文字色做前景。需要整条品牌色时传 `background`，并同时传 `title-color` 与 `back-icon-color`（示例应用取 `--snake-color-primary-ink`，默认白字，与按钮、标签的实心主色一致；主色偏亮又需要更高对比的主题把它覆写成墨绿即可）。
+
+底部分隔线是半像素（`::after` + `scaleY(0.5)`），与小程序原生导航栏同样粗细。
 
 ## API
 
@@ -7692,11 +7698,15 @@ H5 中轨道可通过 Tab 聚焦，方向键按照 `step` 调整数值；触摸�
 
 ## 导航栏偏移与动态内容
 
-H5 端使用 uni-app 内置导航栏的页面无需任何配置：未传入 `custom-nav-height` 时组件自动让出内置导航栏的高度（读取 uni-app 下发的 `--window-top`，读不到时按 44px 兜底），页面无导航栏时它是 `0`，不会凭空顶偏。小程序 / App 的原生导航栏在视口之外，默认从页面顶部吸附；页面自绘固定导航栏时通过 `custom-nav-height` 传入其高度，无导航栏页面显式传 `0`。显式传入 `custom-nav-height` 表示页面自己交代了顶部区域，组件不再叠加内置导航栏。
+H5 端使用内置导航栏无需配置，组件自动让出导航栏高度（读 `--window-top`，读不到按 44px 兜底）；小程序 / App 默认从页面顶部吸附，自绘固定导航栏时传入 `custom-nav-height`，无导航栏页面显式传 `0`。
 
-固定导航栏下使用 `offset-top` 避开导航区。`offset-top` 与 `custom-nav-height` 都按内容坐标系解释，H5 内置导航栏补偿只作用于吸顶后的 `top`，不影响吸顶判定。
+::: tip 提醒
+`offset-top` 与 `custom-nav-height` 都按内容坐标系解释，H5 的导航栏补偿只作用于吸顶后的 `top`，不影响吸顶判定。
+:::
 
-判定为严格越过：节点正好压在吸顶线上不算吸顶，页面静止时内容保持在文档流内，只有真正越过吸顶线才切换为 `fixed`。测量拿不到有效宽高时组件不吸顶（宁可不吸顶，也不会渲染成一块留着高度却没有内容的空白）；视口尺寸变化（旋转、分栏）会自动重测并校正吸顶快照。内容高度变化后组件的吸顶判定会跟随校正；吸顶状态下内容尺寸变化，或异步内容渲染完成后，仍建议等待视图更新并调用实例 `update()` 重新测量。
+判定为严格越过，节点正好压在吸顶线上不算吸顶；测不到有效宽高时组件不吸顶。
+
+异步内容（如接口回来才渲染的筛选栏）不会自动校正：H5 端由 `ResizeObserver` 自动重测，小程序 / App 端需在渲染后 `await nextTick()` 再调用 `stickyRef.value?.update()`。列表在 `scroll-view` 内滚动的页面，这类内容请直接放在 sticky 外。
 
 ## API
 
