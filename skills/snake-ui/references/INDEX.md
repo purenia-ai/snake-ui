@@ -23,6 +23,7 @@
 - [CountDown 倒计时](components/count-down.md)
 - [DropMenu 下拉菜单](components/drop-menu.md)
 - [Empty 空状态](components/empty.md)
+- [Fab 悬浮按钮](components/fab.md)
 - [Form 表单](components/form.md)
 - [Grid 宫格](components/grid.md)
 - [Icon 图标](components/icon.md)

@@ -26,6 +26,8 @@ export interface ZIndexConfig {
     tabbar: number;
     /** 下拉菜单层级。 */
     dropdown: number;
+    /** 悬浮按钮层级。 */
+    fab: number;
 }
 
 const zIndex: ZIndexConfig = {
@@ -38,7 +40,8 @@ const zIndex: ZIndexConfig = {
     sticky: 10,
     indexListSticky: 965,
     tabbar: 998,
-    dropdown: 985
+    dropdown: 985,
+    fab: 999
 };
 
 export default zIndex;
