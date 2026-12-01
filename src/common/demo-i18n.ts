@@ -889,6 +889,7 @@ const demoTitles: Record<string, string> = {
     popup: 'Popup',
     sticky: 'Sticky',
     backtop: 'Backtop',
+    fab: 'Floating Action Button',
     navbar: 'Navbar',
     tabbar: 'Tabbar',
     swiper: 'Swiper',
@@ -1701,6 +1702,37 @@ Object.assign(englishMessages, {
         'The ratio only shapes the crop box; the image always covers it, and you choose the rest by dragging and zooming',
     'setRotate 与 reset 通过 ref 调用，只在裁剪器打开时看得出效果':
         'Call setRotate and reset through a ref; they are only visible while the cropper is open'
+});
+
+Object.assign(englishMessages, {
+    主题色: 'Theme color',
+    停靠位置: 'Dock position',
+    左中: 'Middle left',
+    右中: 'Middle right',
+    顶部居中: 'Top center',
+    底部居中: 'Bottom center',
+    展开方向: 'Expand direction',
+    上: 'Up',
+    下: 'Down',
+    左: 'Left',
+    右: 'Right',
+    边距: 'Edge offset',
+    动作项样式: 'Action item style',
+    '图标+文字': 'Icon + label',
+    可拖动: 'Draggable',
+    展开动作菜单: 'Expand action menu',
+    回到顶部: 'Back to top',
+    页面内容: 'Page content',
+    展开菜单: 'Expand menu',
+    收起菜单: 'Collapse menu',
+    点击悬浮按钮展开动作菜单: 'Tap the floating button to expand the action menu',
+    已点击悬浮按钮: 'Floating button tapped',
+    '悬浮在内容之上的主操作入口：八种停靠位置、四向动作菜单、拖动吸边，空间不足时自动翻转方向。':
+        'A primary action floating above the page: eight dock positions, a four-way action menu, drag-to-snap and automatic direction flipping when space runs out.',
+    '动作项完全由默认插槽决定；打开“可拖动”后按住按钮拖动，松手自动吸附到较近的一侧。':
+        'The default slot decides every action item; turn on draggable, hold the button and drag, then release to snap it to the nearer side.',
+    '单动作模式下点击触发器只派发 click，不展开菜单。':
+        'In single-action mode the trigger only emits click; no menu expands.'
 });
 
 export function demoText(value: string): string {

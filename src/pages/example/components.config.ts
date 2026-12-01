@@ -57,6 +57,7 @@ const englishDescriptions: Record<string, string> = {
     Swiper: 'Show slides with autoplay, indicators and titles.',
     Sticky: 'Keep important content visible while the page scrolls.',
     Backtop: 'Return to the top of a long page with one tap.',
+    Fab: 'Float a primary action over the page, with a draggable button and a four-way action menu.',
     Line: 'Separate content horizontally or vertically with fine lines.',
     Cell: 'Build grouped rows for settings, profiles and lists.',
     Navbar: 'Navigate between pages with back actions and safe-area support.',
@@ -320,6 +321,12 @@ const componentGroups: ComponentGroup[] = [
                 'Backtop 回到顶部',
                 'Backtop',
                 '长页面滚动超过阈值后一键回到顶部。'
+            ),
+            item(
+                '/pages/componentsA/fab/index',
+                'Fab 悬浮按钮',
+                'Fab',
+                '悬浮在页面之上的主操作入口，支持八种停靠位置、四向动作菜单与拖动吸边。'
             ),
             item(
                 '/pages/componentsA/line/index',

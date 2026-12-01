@@ -49,6 +49,7 @@ const componentDescriptions: Partial<Record<ComponentItem['link'], string>> = {
     '/components/grid': '把入口按等分宽度排成九宫格，用于首页金刚区与快捷入口。',
     '/components/swipe-action': '列表项左滑露出操作按钮，用于删除、收藏与取消订单。',
     '/components/backtop': '长页面滚动后提供一键回顶入口，隐藏时不占位。',
+    '/components/fab': '在页面悬浮主操作入口，支持八种停靠位置、四向动作菜单与拖动吸边。',
     '/components/picker': '在底部弹层里滚动选择单列、多列或联动列，适合日期与地区。',
     '/components/keyboard': '用底部虚拟键盘输入数字、金额与身份证号，支持随机顺序与长按删除。',
     '/components/select-picker': '在底部弹层内以列表勾选，支持单选、多选、本地搜索与选择数量限制。',
@@ -69,7 +70,8 @@ const componentKeywords: Partial<Record<ComponentItem['link'], string[]>> = {
     '/components/cascader': ['级联', '省市区', '类目', '多级', '树形选择', 'cascader'],
     '/components/keyboard': ['数字键盘', '金额输入', '身份证', '验证码', '密码', 'number pad'],
     '/components/image-cropper': ['图片裁剪', '头像裁剪', '裁剪比例', '旋转', 'crop'],
-    '/components/avatar': ['用户头像', '头像组', '首字母兜底', '参与人', 'avatar group']
+    '/components/avatar': ['用户头像', '头像组', '首字母兜底', '参与人', 'avatar group'],
+    '/components/fab': ['悬浮按钮', '浮动按钮', '动作菜单', '拖拽', 'fab', 'floating action button']
 };
 
 function enrichComponent(item: ComponentDefinition): ComponentItem {
@@ -157,6 +159,7 @@ const componentGroupDefinitions: ComponentGroupDefinition[] = [
             { name: 'Swiper', title: '轮播图', link: '/components/swiper' },
             { name: 'Sticky', title: '吸顶', link: '/components/sticky' },
             { name: 'Backtop', title: '回到顶部', link: '/components/backtop' },
+            { name: 'Fab', title: '悬浮按钮', link: '/components/fab' },
             { name: 'Line', title: '分隔线', link: '/components/line' },
             { name: 'Cell', title: '单元格', link: '/components/cell' },
             { name: 'Grid', title: '宫格', link: '/components/grid' },

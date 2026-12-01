@@ -68,6 +68,7 @@ const standardizedDocs = [
     'textarea',
     'tooltip',
     'backtop',
+    'fab',
     'search',
     'action-sheet',
     'steps',
@@ -196,6 +197,7 @@ test('high-use component docs follow the standard documentation shape', async ()
         'link',
         'textarea',
         'backtop',
+        'fab',
         'search'
     ]) {
         const markdown = await document(name);
@@ -238,6 +240,7 @@ test('high-use component docs follow the standard documentation shape', async ()
         'image',
         'text',
         'backtop',
+        'fab',
         'link'
     ]) {
         assert.match(await document(name), /^#{3,4} Slots$/m, `${name}: slots`);
@@ -263,7 +266,7 @@ test('high-use component docs follow the standard documentation shape', async ()
 });
 
 test('component registry is the complete documented component source of truth', async () => {
-    assert.equal(componentItems.length, 61);
+    assert.equal(componentItems.length, 62);
     assert.equal(new Set(componentItems.map(item => item.link)).size, componentItems.length);
 
     const packageEntry = await readFile(resolve(root, 'src/uni_modules/snake-ui/index.ts'), 'utf8');
