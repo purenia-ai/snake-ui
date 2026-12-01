@@ -42,7 +42,7 @@ const englishDescriptions: Record<string, string> = {
     Upload: 'Upload images, videos and files with OSS adapter support.',
     VerificationCode: 'Track verification code countdown state and copy across pages.',
     Calendar: 'Pick single or range dates with lunar dates and holidays.',
-    Loadmore: 'Show ready, loading and no-more-content states.',
+    Loadmore: 'Show ready, loading, no-more and load-failure states with one-tap retry.',
     LineProgress: 'Show task progress with a line, stripes and percentage.',
     CircleProgress: 'Show task progress on a canvas ring with rounded caps.',
     ReadMore: 'Collapse long content and expand it on demand.',
@@ -245,7 +245,7 @@ const componentGroups: ComponentGroup[] = [
                 '/pages/componentsA/loadmore/index',
                 'Loadmore 加载更多',
                 'Loadmore',
-                '反馈可加载、加载中和没有更多状态。'
+                '反馈可加载、加载中、没有更多与加载失败状态，失败后可一键重试。'
             ),
             item(
                 '/pages/componentsA/lineProgress/index',

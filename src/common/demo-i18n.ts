@@ -1705,6 +1705,27 @@ Object.assign(englishMessages, {
 });
 
 Object.assign(englishMessages, {
+    列表加载: 'Loading a list',
+    状态一览: 'All states',
+    点击底部文案或按钮加载下一页: 'Tap the footer or the button to load the next page',
+    加载下一页: 'Load next page',
+    '打开“模拟失败”后，下一次加载会进入失败态，再点底部文案即可重试':
+        'With "Simulate failure" on, the next load enters the error state; tap the footer again to retry',
+    四种状态: 'Four states',
+    结束线变体: 'End-of-list variants',
+    '已经到底啦，看看别的吧': 'That is everything — take a look around',
+    点阵: 'Dots',
+    失败文案: 'Failure text',
+    透明: 'Transparent',
+    没有更多了: 'No more data',
+    分隔线长度: 'Divider length',
+    短: 'Short',
+    整条: 'Full width',
+    '列表底部反馈可加载、加载中、没有更多与加载失败四种状态，失败后可一键重试。':
+        'A list footer for ready, loading, no-more and failed states, with one-tap retry after a failure.'
+});
+
+Object.assign(englishMessages, {
     主题色: 'Theme color',
     停靠位置: 'Dock position',
     左中: 'Middle left',

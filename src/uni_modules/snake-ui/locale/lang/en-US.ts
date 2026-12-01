@@ -15,6 +15,7 @@ const enUS: Locale = {
             retry: 'Retry'
         },
         image: { loading: 'Loading image', error: 'Image failed to load' },
+        loadmore: { loadFailed: 'Load failed' },
         modal: { title: 'Prompt', confirmText: 'Confirm', cancelText: 'Cancel' },
         network: { error: 'Network request failed', canceled: 'Request canceled' },
         search: { placeholder: 'Please enter keywords', actionText: 'Search' },
