@@ -189,4 +189,6 @@ async function beforeConfirm(value, selectedOptions) {
 
 ## 实现说明
 
-弹层结构参考 [wot-ui](https://github.com/wot-ui/wot-ui) 的 `wd-cascader`（MIT）移植，数据处理（路径回显、异步缓存、任意级可选）与其保持一致。弹层和列头都复用本库组件：外层是 [snake-action-sheet](/components/action-sheet)（标题栏 + `close` 插槽 + 进出场事件），列头是 [snake-tabs](/components/tabs)（`bar-match-item` 让下划线贴合当前层文案，并自动把当前列滚到中间）。因此与 wot-ui 有一处接口差异：`close-on-click-modal` 在本库叫 `close-on-click-overlay`（与 `snake-select-picker` 一致）。
+弹层结构参考 [wot-ui](https://github.com/wot-ui/wot-ui) 的 `wd-cascader`（MIT）移植，数据处理（路径回显、异步缓存、任意级可选）与其保持一致。
+
+弹层和列头都复用本库组件：外层是 [snake-action-sheet](/components/action-sheet)（标题栏 + `close` 插槽 + 进出场事件），列头是 [snake-tabs](/components/tabs)（`bar-match-item` 让下划线贴合当前层文案，并自动把当前列滚到中间）。因此与 wot-ui 有一处接口差异：`close-on-click-modal` 在本库叫 `close-on-click-overlay`（与 `snake-select-picker` 一致）。
