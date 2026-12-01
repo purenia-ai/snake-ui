@@ -122,7 +122,14 @@ watch(
     }
 );
 
+/** 尺寸由 props.size（缺省跟随 FormItem）决定，高度/字号/图标共用一张表。 */
+const size = computed(() => props.size || formItem?.size.value || 'default');
+const sizeConfig = computed(() => getFieldSizeConfig(size.value));
+/** 禁用态：自身 disabled，或 FormItem/Form 下发的 disabled。 */
+const isDisabled = computed(() => props.disabled || formItem?.disabled.value || false);
+
 // focus 是「请求聚焦」的一次性属性：变为 true 时聚焦，变为 false 不做反向操作。
+// 必须位于 isDisabled 之后：immediate 回调在 setup 阶段同步执行，挂载时 focus 为 true 会直接调用依赖 isDisabled 的 focus()。
 watch(
     () => props.focus,
     value => {
@@ -131,11 +138,6 @@ watch(
     { immediate: true }
 );
 
-/** 尺寸由 props.size（缺省跟随 FormItem）决定，高度/字号/图标共用一张表。 */
-const size = computed(() => props.size || formItem?.size.value || 'default');
-const sizeConfig = computed(() => getFieldSizeConfig(size.value));
-/** 禁用态：自身 disabled，或 FormItem/Form 下发的 disabled。 */
-const isDisabled = computed(() => props.disabled || formItem?.disabled.value || false);
 const actualPassword = computed(() => props.type === 'password' && !passwordVisible.value);
 const isError = computed(() => props.error || Boolean(formItem?.errorVisible.value));
 /** 有内容就显示清除控件；clearTrigger=focus 时退回「聚焦且有内容」。 */
